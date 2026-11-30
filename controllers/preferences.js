@@ -17,7 +17,10 @@ module.exports.createPreference = async (req, res) => {
             },
             {
                 new: true,
-                upsert: true
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true,
+
             }
         );
 

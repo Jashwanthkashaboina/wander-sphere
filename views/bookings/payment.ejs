@@ -1,0 +1,709 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<style>
+.payment-wrapper {
+    max-width: 850px;
+    margin: 50px auto;
+}
+
+.payment-card {
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.hotel-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.payment-summary {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.countdown {
+    font-size: 28px;
+    font-weight: 700;
+    color: #b45309;
+}
+
+.pay-btn {
+    border-radius: 30px;
+    padding: 14px;
+    font-weight: 700;
+}
+
+.back-btn {
+    border-radius: 30px;
+    padding: 12px;
+    font-weight: 600;
+}
+
+@media(max-width: 576px) {
+    .payment-wrapper {
+        margin: 20px auto;
+    }
+}
+</style>
+
+<div class="container payment-wrapper">
+
+    <div class="card payment-card shadow">
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">Complete Your Booking</h2>
+                <p class="text-muted">
+                    Your selected dates are temporarily reserved.
+                </p>
+            </div>
+
+            <!-- Reservation Countdown -->
+            <div class="alert alert-warning text-center">
+                <p class="mb-1">
+                    Complete your payment before your reservation expires.
+                </p>
+
+                <div class="countdown" id="countdown">
+                    10:00
+                </div>
+            </div>
+
+            <!-- Hotel Details -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-5">
+                    <img
+                        src="<%= booking.listing.image.url %>"
+                        alt="Hotel image"
+                        class="hotel-image rounded-3"
+                    >
+                </div>
+
+                <div class="col-md-7">
+
+                    <h4 class="fw-bold">
+                        <%= booking.listing.title %>
+                    </h4>
+
+                    <p class="text-muted mb-2">
+                        <%= booking.listing.location %>,
+                        <%= booking.listing.country %>
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Check-in:</strong>
+                        <%= booking.checkIn.toDateString() %>
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Check-out:</strong>
+                        <%= booking.checkOut.toDateString() %>
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Guests:</strong>
+                        <%= booking.guests %>
+                    </p>
+
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Price Summary -->
+            <div class="payment-summary mb-4">
+
+                <h5 class="fw-bold mb-3">
+                    Payment Summary
+                </h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Price per night</span>
+
+                    <span>
+                        ₹<%= booking.listing.price.toLocaleString("en-IN") %>
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Number of nights</span>
+                    <span id="nightCount"></span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Total Amount</span>
+
+                    <span>
+                        ₹<%= booking.totalPrice.toLocaleString("en-IN") %>
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- Messages -->
+            <div
+                id="paymentMessage"
+                class="alert d-none"
+                role="alert"
+            ></div>
+
+            <!-- Payment Verification Retry -->
+            <button
+                id="retryVerificationBtn"
+                class="btn btn-warning w-100 mb-3 d-none"
+                type="button"
+            >
+                Retry Payment Verification
+            </button>
+
+            <!-- Pay Button -->
+            <button
+                id="payNowBtn"
+                class="btn btn-danger w-100 pay-btn"
+                type="button"
+            >
+                Pay Now
+            </button>
+
+            <!-- Back Button -->
+            <button
+                id="backBtn"
+                class="btn btn-outline-secondary w-100 back-btn mt-3"
+                type="button"
+            >
+                Back to Hotel
+            </button>
+
+            <p class="text-center text-muted mt-3 mb-0">
+                Secure payment powered by Razorpay
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+
+const bookingId = "<%= booking._id %>";
+const listingId = "<%= booking.listing._id %>";
+
+const expiresAt = new Date(
+    "<%= booking.expiresAt.toISOString() %>"
+).getTime();
+
+const payNowBtn = document.getElementById("payNowBtn");
+const backBtn = document.getElementById("backBtn");
+const countdown = document.getElementById("countdown");
+const paymentMessage = document.getElementById("paymentMessage");
+const retryVerificationBtn = document.getElementById(
+    "retryVerificationBtn"
+);
+
+// --------------------------------------------------
+// PAYMENT STATE
+// --------------------------------------------------
+
+let paymentExpired = false;
+
+// True while Razorpay checkout is open or payment
+// verification is still pending.
+let paymentInProgress = false;
+
+// True only after backend confirms the booking.
+let paymentConfirmed = false;
+
+// Prevent duplicate abandonment requests.
+let abandonmentStarted = false;
+
+// Prevent the pagehide handler from running during
+// an intentional navigation.
+let isLeavingPage = false;
+
+// Payment response is retained if verification fails,
+// allowing the user to retry without paying again.
+let pendingPaymentResponse = null;
+
+// Tracks whether verification is currently running.
+let verificationRunning = false;
+
+// Declare before updateCountdown() to avoid
+// accessing the timer before initialization.
+let timerInterval = null;
+
+
+// --------------------------------------------------
+// CALCULATE NUMBER OF NIGHTS
+// --------------------------------------------------
+
+const checkIn = new Date("<%= booking.checkIn.toISOString() %>");
+const checkOut = new Date("<%= booking.checkOut.toISOString() %>");
+
+const nights = Math.round(
+    (checkOut - checkIn) / (1000 * 60 * 60 * 24)
+);
+
+document.getElementById("nightCount").innerText =
+    `${nights} night(s)`;
+
+
+// --------------------------------------------------
+// DISPLAY MESSAGE
+// --------------------------------------------------
+
+function showMessage(message, type = "danger") {
+
+    paymentMessage.className = `alert alert-${type}`;
+    paymentMessage.innerText = message;
+
+    paymentMessage.classList.remove("d-none");
+}
+
+function hideMessage() {
+    paymentMessage.classList.add("d-none");
+}
+
+
+// --------------------------------------------------
+// COUNTDOWN TIMER
+// --------------------------------------------------
+
+function updateCountdown() {
+
+    const remaining = expiresAt - Date.now();
+
+    if (remaining <= 0) {
+
+        paymentExpired = true;
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        countdown.innerText = "00:00";
+
+        // Do not interfere with an active Razorpay
+        // checkout or a payment awaiting verification.
+        if (!paymentInProgress && !paymentConfirmed) {
+
+            payNowBtn.disabled = true;
+            payNowBtn.innerText = "Reservation Expired";
+
+            showMessage(
+                "Your reservation has expired. Please select your dates and book again.",
+                "warning"
+            );
+        }
+
+        return;
+    }
+
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    countdown.innerText =
+        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+updateCountdown();
+
+timerInterval = setInterval(updateCountdown, 1000);
+
+
+// --------------------------------------------------
+// RELEASE UNPAID RESERVATION
+// --------------------------------------------------
+
+async function abandonBooking() {
+
+    const response = await fetch(
+        `/listings/${listingId}/bookings/${bookingId}/abandon`,
+        {
+            method: "POST",
+            credentials: "same-origin",
+            keepalive: true
+        }
+    );
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch (err) {
+        // The response may not contain JSON.
+    }
+
+    if (!response.ok || !data.success) {
+
+        throw new Error(
+            data.message || "Unable to release your reservation."
+        );
+    }
+
+    return data;
+}
+
+
+// --------------------------------------------------
+// BACK TO HOTEL BUTTON
+// --------------------------------------------------
+
+backBtn.addEventListener("click", async () => {
+
+    // Never abandon while payment is being processed.
+    if (paymentInProgress || paymentConfirmed) {
+
+        showMessage(
+            "Payment is being processed. Please wait until verification is complete.",
+            "warning"
+        );
+
+        return;
+    }
+
+    if (abandonmentStarted) {
+        return;
+    }
+
+    abandonmentStarted = true;
+
+    backBtn.disabled = true;
+    backBtn.innerText = "Releasing Reservation...";
+
+    try {
+
+        await abandonBooking();
+
+        isLeavingPage = true;
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        window.location.href = `/listings/${listingId}`;
+
+    } catch (err) {
+
+        console.error("Reservation release error:", err);
+
+        abandonmentStarted = false;
+
+        backBtn.disabled = false;
+        backBtn.innerText = "Back to Hotel";
+
+        showMessage(
+            err.message || "Unable to release your reservation. Please try again.",
+            "danger"
+        );
+    }
+});
+
+
+// --------------------------------------------------
+// BROWSER BACK / TAB CLOSE
+// --------------------------------------------------
+
+window.addEventListener("pagehide", () => {
+
+    // Do not abandon if:
+    // 1. Payment is being processed.
+    // 2. Payment has been confirmed.
+    // 3. The explicit Back button is handling release.
+    // 4. The page is already navigating intentionally.
+
+    if (
+        paymentInProgress ||
+        paymentConfirmed ||
+        abandonmentStarted ||
+        isLeavingPage
+    ) {
+        return;
+    }
+
+    const abandonUrl =
+        `/listings/${listingId}/bookings/${bookingId}/abandon`;
+
+    // Best-effort cleanup when browser navigation or
+    // tab closing occurs.
+    if (navigator.sendBeacon) {
+
+        navigator.sendBeacon(
+            abandonUrl,
+            new Blob([], {
+                type: "text/plain"
+            })
+        );
+    }
+});
+
+
+// --------------------------------------------------
+// VERIFY PAYMENT
+// --------------------------------------------------
+
+async function verifyPayment(response) {
+
+    if (verificationRunning) {
+        return;
+    }
+
+    verificationRunning = true;
+
+    retryVerificationBtn.disabled = true;
+    retryVerificationBtn.innerText = "Verifying Payment...";
+
+    try {
+
+        const verifyResponse = await axios.post(
+            `/listings/${listingId}/bookings/verify-payment`,
+            {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                bookingId: bookingId
+            }
+        );
+
+        if (!verifyResponse.data.success) {
+
+            throw new Error(
+                verifyResponse.data.message ||
+                "Payment verification is not complete."
+            );
+        }
+
+        // Backend confirmed the booking.
+        paymentConfirmed = true;
+        paymentInProgress = false;
+
+        pendingPaymentResponse = null;
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        countdown.innerText = "Paid";
+
+        retryVerificationBtn.classList.add("d-none");
+
+        payNowBtn.disabled = true;
+        payNowBtn.innerText = "Booking Confirmed";
+
+        backBtn.disabled = true;
+
+        showMessage(
+            "Payment successful! Your booking is confirmed. Redirecting...",
+            "success"
+        );
+
+        setTimeout(() => {
+            isLeavingPage = true;
+            window.location.href = "/profile";
+        }, 1200);
+
+    } catch (err) {
+
+        console.error("Payment verification error:", err);
+
+        // Payment was reported successful by Razorpay.
+        // Keep the reservation protected and allow
+        // verification retry. Do not abandon it.
+        paymentInProgress = true;
+
+        retryVerificationBtn.classList.remove("d-none");
+        retryVerificationBtn.disabled = false;
+        retryVerificationBtn.innerText = "Retry Payment Verification";
+
+        showMessage(
+            err.response?.data?.message ||
+            err.message ||
+            "Payment verification is pending. Do not pay again. Retry verification or contact support if the issue continues.",
+            "warning"
+        );
+
+    } finally {
+
+        verificationRunning = false;
+
+    }
+}
+
+
+// --------------------------------------------------
+// RETRY PAYMENT VERIFICATION
+// --------------------------------------------------
+
+retryVerificationBtn.addEventListener("click", async () => {
+
+    if (!pendingPaymentResponse) {
+
+        showMessage(
+            "Payment details are unavailable on this page. Please contact support before making another payment.",
+            "warning"
+        );
+
+        return;
+    }
+
+    await verifyPayment(pendingPaymentResponse);
+});
+
+
+// --------------------------------------------------
+// PAY NOW
+// --------------------------------------------------
+
+payNowBtn.addEventListener("click", async () => {
+
+    if (paymentExpired || Date.now() >= expiresAt) {
+
+        showMessage(
+            "Your reservation has expired. Please select your dates and book again.",
+            "warning"
+        );
+
+        return;
+    }
+
+    if (paymentInProgress || paymentConfirmed) {
+        return;
+    }
+
+    payNowBtn.disabled = true;
+    payNowBtn.innerText = "Preparing Payment...";
+
+    hideMessage();
+
+    try {
+
+        // STEP 1: CREATE OR FETCH RAZORPAY ORDER
+
+        const orderResponse = await fetch(
+            `/listings/${listingId}/bookings/${bookingId}/create-order`,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
+
+        const order = await orderResponse.json();
+
+        if (!orderResponse.ok || !order.id) {
+
+            throw new Error(
+                order.message || "Unable to create payment order."
+            );
+        }
+
+
+        // STEP 2: CONFIGURE RAZORPAY
+
+        const options = {
+
+            key: "<%= process.env.RAZORPAY_KEY_ID %>",
+
+            amount: order.amount,
+            currency: order.currency,
+
+            name: "WanderSphere",
+            description: "Hotel Booking Payment",
+
+            order_id: order.id,
+
+            handler: async function(response) {
+
+                // Razorpay has returned a successful
+                // payment response. Protect the booking
+                // until backend verification finishes.
+
+                paymentInProgress = true;
+                pendingPaymentResponse = response;
+
+                payNowBtn.disabled = true;
+                payNowBtn.innerText = "Verifying Payment...";
+
+                retryVerificationBtn.classList.remove("d-none");
+
+                await verifyPayment(response);
+            }
+        };
+
+
+        // STEP 3: OPEN RAZORPAY CHECKOUT
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", function(response) {
+
+            // Keep the reservation protected until
+            // the checkout modal is dismissed.
+            showMessage(
+                response.error?.description ||
+                "Payment failed. You can try again before your reservation expires.",
+                "danger"
+            );
+        });
+
+
+        razorpay.on("modal.ondismiss", function() {
+
+            // If the success handler already ran,
+            // verification is still pending. Do not
+            // reset the payment protection state.
+            if (pendingPaymentResponse || paymentConfirmed) {
+                return;
+            }
+
+            paymentInProgress = false;
+
+            if (!paymentExpired) {
+
+                payNowBtn.disabled = false;
+                payNowBtn.innerText = "Pay Now";
+
+                showMessage(
+                    "Payment was not completed. Your reservation is still held until the timer expires.",
+                    "warning"
+                );
+            }
+        });
+
+
+        // Set this immediately before opening checkout.
+        // This prevents pagehide from releasing the hold
+        // while the Razorpay window is active.
+        paymentInProgress = true;
+
+        razorpay.open();
+
+    } catch (err) {
+
+        console.error("Payment initialization error:", err);
+
+        // No successful payment response was received.
+        paymentInProgress = false;
+
+        showMessage(
+            err.message || "Unable to start payment.",
+            "danger"
+        );
+
+        if (!paymentExpired) {
+
+            payNowBtn.disabled = false;
+            payNowBtn.innerText = "Pay Now";
+        }
+    }
+});
+
+</script>

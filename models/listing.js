@@ -1,54 +1,98 @@
+
 const mongoose = require("mongoose");
-const Schema = mongoose.Schema; // we are created this 
-// becuase when every time when we create new schema we need to write like "new mongoose.Schema"
-// instead we can simply use Schema
+const Schema = mongoose.Schema;
+
 const Review = require("./review.js");
 
-
 const listingSchema = new Schema({
+
     title: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
-    description: String,
+
+    description: {
+        type: String,
+        trim: true
+    },
+
     image: {
         url: String,
         filename: String
     },
-    price: Number,
-    location: String,
-    country: String,
+
+    price: {
+        type: Number,
+        min: 0
+    },
+
+    location: {
+        type: String,
+        trim: true
+    },
+
+    country: {
+        type: String,
+        trim: true
+    },
+
     reviews: [
         {
             type: Schema.Types.ObjectId,
             ref: "Review",
-        }, 
+        },
     ],
+
     owner: {
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+
     geometry: {
-        type:{
+        type: {
             type: String,
             enum: ['Point'],
             required: true,
+            default: 'Point'
         },
+
         coordinates: {
             type: [Number],
-            required: true 
+            required: true,
+            validate: {
+                validator: function (coordinates) {
+                    return (
+                        coordinates.length === 2 &&
+                        coordinates[0] >= -180 &&
+                        coordinates[0] <= 180 &&
+                        coordinates[1] >= -90 &&
+                        coordinates[1] <= 90
+                    );
+                },
+                message: "Coordinates must be [longitude, latitude] with valid geographic ranges"
+            }
         }
+    },
+
+    // Used to serialize concurrent booking attempts.
+    reservationVersion: {
+        type: Number,
+        default: 0,
+        min: 0
+    }
+
+});
+
+// Mongoose Middleware
+listingSchema.post("findOneAndDelete", async (listing) => {
+    if (listing) {
+        await Review.deleteMany({
+            _id: { $in: listing.reviews }
+        });
     }
 });
 
-//Mongoose MiddleWare
-listingSchema.post("findOneAndDelete",async(listing)=>{
-    if(listing){
-        await Review.deleteMany({_id: {$in: listing.reviews}});
-    }
-});
+const Listing = mongoose.model("Listing", listingSchema);
 
-//now using the above schema we are creating a model
-const Listing = mongoose.model("Listing",listingSchema);
-//now we are exporting the above model to app.js
 module.exports = Listing;

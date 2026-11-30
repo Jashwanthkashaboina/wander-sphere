@@ -1,6 +1,10 @@
+
 const calculatePreferenceScore = require("./preferenceScorer.js");
 const getRoute = require("./getRoute.js");
 
+const normalizeName = (name) => {
+    return String(name || "").trim().toLowerCase();
+};
 
 const generateItinerary = async (
     preference,
@@ -8,7 +12,8 @@ const generateItinerary = async (
     hotel,
     startTime,
     endTime,
-    remainingBudget
+    remainingBudget,
+    allDestinationPOIs = pois
 ) => {
 
     let itinerary = [];
@@ -17,153 +22,73 @@ const generateItinerary = async (
 
     let currentBudget = remainingBudget;
 
+    // Start from hotel if hotel is available.
+    let previousPOI = null;
 
-    // Start from hotel
-    let previousPOI = {
-        location: {
-            longitude: hotel.geometry.coordinates[0],
-            latitude: hotel.geometry.coordinates[1]
-        }
-    };
+    if (hotel) {
+        previousPOI = {
+            location: {
+                longitude: hotel.geometry.coordinates[0],
+                latitude: hotel.geometry.coordinates[1]
+            }
+        };
+    }
 
+    // Copy the array before sorting to avoid mutating the original.
+    const sortedPOIs = [...pois];
 
-    // Highest preference first
-    pois.sort((a, b) => {
-
+    // Highest preference first.
+    sortedPOIs.sort((a, b) => {
         return calculatePreferenceScore(preference, b)
              - calculatePreferenceScore(preference, a);
-
     });
 
+    // Track requested must-visit places.
+    const requestedMustVisits = [
+        ...new Set(
+            (preference.mustVisitPlaces || [])
+                .map(normalizeName)
+                .filter(Boolean)
+        )
+    ];
 
-    // for (const poi of pois) {
+    const rejectionReasons = new Map();
 
-    //     const score = calculatePreferenceScore(
-    //         preference,
-    //         poi
-    //     );
-         
-    //     // Travel from previous location to POI
-    //     const start = [
-    //         previousPOI.location.longitude,
-    //         previousPOI.location.latitude
-    //     ];
+    for (const poi of sortedPOIs) {
 
-    //     const end = [
-    //         poi.location.longitude,
-    //         poi.location.latitude
-    //     ];
+        const score = calculatePreferenceScore(
+            preference,
+            poi
+        );
 
+        const normalizedPOIName = normalizeName(poi.name);
 
-    //     const route = await getRoute(
-    //         start,
-    //         end
-    //     );
+        let travelTime = 0;
 
+        // Calculate travel time only if we have a previous location.
+        if (previousPOI) {
 
-    //     const travelTime = Number(route.duration);
+            const start = [
+                previousPOI.location.longitude,
+                previousPOI.location.latitude
+            ];
 
-         
-    //     // Calculate POI timing
-    //     const poiStartTime = currentTime;
+            const end = [
+                poi.location.longitude,
+                poi.location.latitude
+            ];
 
-    //     const poiEndTime = currentTime + travelTime + poi.visitDuration;
+            const route = await getRoute(start, end);
 
-         
-    //     // Check POI time
-    //     if (poiEndTime > endTime) {
-    //         continue;
-    //     }
-
-
-         
-    //     // Check POI budget
-
-    //     if (poi.entryCost > currentBudget) {
-    //         continue;
-    //     }
-
-        
-    //     // Check return journey to hotel
-    //     const hotelStart = [
-    //         poi.location.longitude,
-    //         poi.location.latitude
-    //     ];
-
-    //     const hotelEnd = [
-    //         hotel.geometry.coordinates[0],
-    //         hotel.geometry.coordinates[1]
-    //     ];
-
-
-    //     const returnRoute = await getRoute(
-    //         hotelStart,
-    //         hotelEnd
-    //     );
-
-
-    //     const returnTravelTime =
-    //         Number(returnRoute.duration);
-
-
-    //     const hotelArrivalTime =
-    //         poiEndTime + returnTravelTime;
-
-
-    //     // If we cannot return to hotel before 8 PM,
-    //     // do not add this POI.
-    //     if (hotelArrivalTime > endTime) {
-    //         continue;
-    //     }
-
-    //     // Add POI
-    //     itinerary.push({
-
-    //         poi: poi.name,
-
-    //         score,
-
-    //         startTime: poiStartTime,
-
-    //         endTime: poiEndTime,
-
-    //         travelTime,
-
-    //         visitDuration: poi.visitDuration
-
-    //     });
-
-    //     // Update state
-    //     currentTime = poiEndTime;
-
-    //     currentBudget -= poi.entryCost;
-
-    //     previousPOI = poi;
-
-    // }
-
-    for (const poi of pois) {
-
-        const score = calculatePreferenceScore(preference, poi);
-
-        const start = [
-            previousPOI.location.longitude,
-            previousPOI.location.latitude
-        ];
-
-        const end = [
-            poi.location.longitude,
-            poi.location.latitude
-        ];
-
-        const route = await getRoute(start, end);
-        const travelTime = Number(route.duration);
+            travelTime = Number(route.duration);
+        }
 
         const poiStartTime = currentTime;
 
         const poiEndTime =
-            currentTime + travelTime + poi.visitDuration;
-
+            currentTime +
+            travelTime +
+            poi.visitDuration;
 
         console.log("Checking POI:", poi.name);
         console.log("Travel:", travelTime);
@@ -173,52 +98,74 @@ const generateItinerary = async (
         console.log("Budget:", currentBudget);
         console.log("Cost:", poi.entryCost);
 
-
+        // Check time.
         if (poiEndTime > endTime) {
+
             console.log("❌ SKIPPED: Time exceeded");
+
+            rejectionReasons.set(
+                normalizedPOIName,
+                "Time constraint"
+            );
+
             continue;
         }
 
+        // Check budget.
         if (poi.entryCost > currentBudget) {
+
             console.log("❌ SKIPPED: Budget exceeded");
+
+            rejectionReasons.set(
+                normalizedPOIName,
+                "Budget constraint"
+            );
+
             continue;
         }
 
+        // Check return journey to hotel.
+        if (hotel) {
 
-        // Check return journey to hotel
+            const hotelStart = [
+                poi.location.longitude,
+                poi.location.latitude
+            ];
 
-        const hotelStart = [
-            poi.location.longitude,
-            poi.location.latitude
-        ];
+            const hotelEnd = [
+                hotel.geometry.coordinates[0],
+                hotel.geometry.coordinates[1]
+            ];
 
-        const hotelEnd = [
-            hotel.geometry.coordinates[0],
-            hotel.geometry.coordinates[1]
-        ];
+            const returnRoute = await getRoute(
+                hotelStart,
+                hotelEnd
+            );
 
-        const returnRoute =
-            await getRoute(hotelStart, hotelEnd);
+            const returnTravelTime =
+                Number(returnRoute.duration);
 
-        const returnTravelTime =
-            Number(returnRoute.duration);
+            const hotelArrivalTime =
+                poiEndTime +
+                returnTravelTime;
 
-        const hotelArrivalTime =
-            poiEndTime + returnTravelTime;
+            console.log("Return travel:", returnTravelTime);
+            console.log("Hotel arrival:", hotelArrivalTime);
 
+            if (hotelArrivalTime > endTime) {
 
-        console.log("Return travel:", returnTravelTime);
-        console.log("Hotel arrival:", hotelArrivalTime);
+                console.log("❌ SKIPPED: Cannot return to hotel");
 
+                rejectionReasons.set(
+                    normalizedPOIName,
+                    "Return journey constraint"
+                );
 
-        if (hotelArrivalTime > endTime) {
-            console.log("❌ SKIPPED: Cannot return to hotel");
-            continue;
+                continue;
+            }
         }
-
 
         console.log("✅ ACCEPTED:", poi.name);
-
 
         itinerary.push({
             poi: poi.name,
@@ -229,14 +176,57 @@ const generateItinerary = async (
             visitDuration: poi.visitDuration
         });
 
+        // Update state.
         currentTime = poiEndTime;
+
         currentBudget -= poi.entryCost;
+
+        // Current POI becomes previous location.
         previousPOI = poi;
     }
 
+    // Build must-visit report.
+    const scheduledNames = new Set(
+        itinerary.map(item => normalizeName(item.poi))
+    );
+
+    const mustVisitReport = {
+        included: [],
+        unavailable: [],
+        unplanned: []
+    };
+
+    for (const requestedName of requestedMustVisits) {
+
+        const matchingPOI = allDestinationPOIs.find(
+            poi => normalizeName(poi.name) === requestedName
+        );
+
+        if (!matchingPOI) {
+
+            mustVisitReport.unavailable.push(requestedName);
+
+            continue;
+        }
+
+        if (scheduledNames.has(requestedName)) {
+
+            mustVisitReport.included.push(matchingPOI.name);
+
+            continue;
+        }
+
+        mustVisitReport.unplanned.push({
+            name: matchingPOI.name,
+            reason: rejectionReasons.get(requestedName)
+                || "Could not be scheduled"
+        });
+    }
+
+    // Attach the report without changing the array return type.
+    itinerary.mustVisitReport = mustVisitReport;
+
     return itinerary;
-
 };
-
 
 module.exports = generateItinerary;

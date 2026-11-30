@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
@@ -12,7 +13,10 @@ const itinerarySchema = new Schema({
 
     days: [
         {
-            date: Date,
+            date: {
+                type: Date,
+                required: true
+            },
 
             activities: [
                 {
@@ -22,35 +26,82 @@ const itinerarySchema = new Schema({
                         required: true
                     },
 
-                    startTime: Number,
+                    startTime: {
+                        type: Number,
+                        min: 0
+                    },
 
-                    endTime: Number,
+                    endTime: {
+                        type: Number,
+                        min: 0
+                    },
 
-                    travelTime: Number,
+                    travelTime: {
+                        type: Number,
+                        min: 0
+                    },
 
                     estimatedCost: {
                         type: Number,
-                        default: 0
+                        default: 0,
+                        min: 0
                     }
                 }
             ],
 
             dailyCost: {
                 type: Number,
-                default: 0
+                default: 0,
+                min: 0
             }
         }
     ],
 
     totalCost: {
         type: Number,
-        default: 0
+        default: 0,
+        min: 0
     },
+
     stabilityScore: {
         type: Number,
         default: 1
     },
 
+    mustVisitReport: {
+        included: {
+            type: [String],
+            default: []
+        },
+
+        unavailable: {
+            type: [String],
+            default: []
+        },
+
+        unplanned: [
+            {
+                name: {
+                    type: String,
+                    required: true
+                },
+
+                reason: {
+                    type: String,
+                    default: "Could not be scheduled"
+                }
+            }
+        ]
+    }
+
 }, { timestamps: true });
+
+
+// One itinerary per trip.
+itinerarySchema.index(
+    { tripId: 1 },
+    { unique: true }
+);
+
 
 module.exports = mongoose.model("Itinerary", itinerarySchema);

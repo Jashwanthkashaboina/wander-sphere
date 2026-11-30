@@ -3,7 +3,7 @@ const router = express.Router({ mergeParams: true });
 const User = require("../models/user.js");
 const wrapAsync = require("../utils/wrapAsync.js");
 const passport = require("passport");
-const { savedRedirectUrl, isLoggedOut } = require("../middleware.js");
+const { savedRedirectUrl, isLoggedIn, isLoggedOut } = require("../middleware.js");
 const userController = require("../controllers/users.js");
 const Booking = require('../models/booking.js');
 
@@ -46,17 +46,15 @@ router.get('/auth/google/callback',
 );
 
 
-router.get('/profile', async(req, res) =>{
-    if(!req.isAuthenticated()){
-        req.flash('error', 'You must be logged in!');
-        return res.redirect('/login');
-    }
-
+router.get('/profile', isLoggedIn, wrapAsync(async (req, res) => {
     const bookings = await Booking.find({
-        user: req.user._id,
-    }).populate('listing');
+        user: req.user._id
+    })
+    .populate('listing')
+    .sort({ createdAt: -1 });
+
     return res.render('users/profile', { bookings });
-})
+}));
 
 
 

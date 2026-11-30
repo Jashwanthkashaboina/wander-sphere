@@ -1,4 +1,106 @@
+
 <% layout("/layouts/boilerplate") %>
+
+<style>
+    .multi-select {
+        position: relative;
+    }
+
+    .multi-select-trigger {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .multi-select-trigger:hover {
+        border-color: #adb5bd;
+    }
+
+    .multi-select-panel {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+        display: none;
+    }
+
+    .multi-select-panel.show {
+        display: block;
+    }
+
+    .multi-select-options {
+        max-height: 220px;
+        overflow-y: auto;
+        margin-top: 8px;
+    }
+
+    .multi-select-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .multi-select-option:hover {
+        background: #f5f5f5;
+    }
+
+    .selected-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .selected-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #fce8eb;
+        color: #b02a37;
+        font-size: 14px;
+    }
+
+    .remove-tag {
+        border: none;
+        background: transparent;
+        color: inherit;
+        font-size: 17px;
+        line-height: 1;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .custom-value-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .custom-value-row input {
+        flex: 1;
+        min-width: 0;
+    }
+</style>
+
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
@@ -95,51 +197,133 @@
 
                 </div>
 
-                <div class="mb-3">
-                    <label for="hotelId" class="form-label">
-                        Hotel ID
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="hotelId"
-                        placeholder="Enter selected hotel ID"
-                        required
-                    >
-
-                    <small class="text-muted">
-                        This will later be automatically selected from your hotel booking.
-                    </small>
-                </div>
-
             </div>
 
 
-            <!-- Preferences -->
+            <!-- Travel Preferences -->
             <div class="card p-4 mb-4">
 
                 <h4 class="mb-3">Travel Preferences</h4>
 
-                <div class="mb-3">
-                    <label for="interests" class="form-label">
+                <!-- Interests -->
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
                         Interests
                     </label>
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="interests"
-                        placeholder="e.g. nature, history"
-                    >
+                    <p class="text-muted small">
+                        Select the things that interest you during your trip.
+                    </p>
 
-                    <small class="text-muted">
-                        Separate multiple interests with commas.
-                    </small>
+                    <div class="multi-select" id="interestsSelect">
+
+                        <button
+                            type="button"
+                            class="multi-select-trigger"
+                            aria-expanded="false"
+                        >
+                            <span class="trigger-text">Select your interests</span>
+                            <span>⌄</span>
+                        </button>
+
+                        <div class="multi-select-panel">
+
+                            <input
+                                type="text"
+                                class="form-control option-search"
+                                placeholder="Search interests..."
+                            >
+
+                            <div class="multi-select-options">
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="nature">
+                                    🌿 Nature
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="history">
+                                    🏛️ History
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="adventure">
+                                    🧗 Adventure
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="culture">
+                                    🎭 Culture
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="food">
+                                    🍜 Food
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="shopping">
+                                    🛍️ Shopping
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="wildlife">
+                                    🐘 Wildlife
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="architecture">
+                                    🏰 Architecture
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="spiritual">
+                                    🛕 Spiritual
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="beaches">
+                                    🏖️ Beaches
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mb-0 mt-2">
+                                Select multiple options if needed.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="selected-tags" id="interestsTags"></div>
+
+                    <div class="custom-value-row">
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="customInterest"
+                            placeholder="Add a custom interest"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="addInterest"
+                        >
+                            Add
+                        </button>
+
+                    </div>
+
                 </div>
 
 
+                <!-- Budget Level -->
                 <div class="mb-3">
+
                     <label for="budgetLevel" class="form-label">
                         Budget Level
                     </label>
@@ -154,10 +338,13 @@
                         <option value="medium">Medium</option>
                         <option value="high">High</option>
                     </select>
+
                 </div>
 
 
-                <div class="mb-3">
+                <!-- Travel Pace -->
+                <div class="mb-4">
+
                     <label for="travelPace" class="form-label">
                         Travel Pace
                     </label>
@@ -172,28 +359,129 @@
                         <option value="moderate">Moderate</option>
                         <option value="packed">Packed</option>
                     </select>
+
                 </div>
 
 
-                <div class="mb-3">
-                    <label for="preferredActivities" class="form-label">
+                <!-- Preferred Activities -->
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
                         Preferred Activities
                     </label>
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="preferredActivities"
-                        placeholder="e.g. sightseeing, nature"
-                    >
+                    <p class="text-muted small">
+                        What would you like to do during your trip?
+                    </p>
 
-                    <small class="text-muted">
-                        Separate multiple activities with commas.
-                    </small>
+                    <div class="multi-select" id="activitiesSelect">
+
+                        <button
+                            type="button"
+                            class="multi-select-trigger"
+                            aria-expanded="false"
+                        >
+                            <span class="trigger-text">Select preferred activities</span>
+                            <span>⌄</span>
+                        </button>
+
+                        <div class="multi-select-panel">
+
+                            <input
+                                type="text"
+                                class="form-control option-search"
+                                placeholder="Search activities..."
+                            >
+
+                            <div class="multi-select-options">
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="sightseeing">
+                                    📸 Sightseeing
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="trekking">
+                                    🥾 Trekking
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="photography">
+                                    📷 Photography
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="local cuisine">
+                                    🍽️ Local Cuisine
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="museums">
+                                    🏛️ Museums
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="boating">
+                                    🚣 Boating
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="camping">
+                                    ⛺ Camping
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="wildlife safari">
+                                    🐘 Wildlife Safari
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="shopping">
+                                    🛍️ Shopping
+                                </label>
+
+                                <label class="multi-select-option">
+                                    <input type="checkbox" value="temple visits">
+                                    🛕 Temple Visits
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mb-0 mt-2">
+                                Select multiple options if needed.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="selected-tags" id="activitiesTags"></div>
+
+                    <div class="custom-value-row">
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="customActivity"
+                            placeholder="Add a custom activity"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="addActivity"
+                        >
+                            Add
+                        </button>
+
+                    </div>
+
                 </div>
 
 
+                <!-- Must Visit Places -->
                 <div class="mb-3">
+
                     <label for="mustVisitPlaces" class="form-label">
                         Must-Visit Places
                     </label>
@@ -208,12 +496,37 @@
                     <small class="text-muted">
                         Separate multiple places with commas.
                     </small>
+
                 </div>
 
             </div>
 
 
-            <button type="submit" class="btn btn-danger w-100">
+            <div id="tripProgress" class="mt-3" hidden aria-live="polite">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong id="progressTitle">Preparing your trip...</strong>
+                    <span id="progressPercent" class="small text-muted">0%</span>
+                </div>
+
+                <div class="progress" role="progressbar"
+                    aria-label="Trip planning progress"
+                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                    style="height: 8px;">
+                    <div id="progressBar"
+                        class="progress-bar progress-bar-striped progress-bar-animated"
+                        style="width: 0%;"></div>
+                </div>
+
+                <p id="progressMessage" class="text-muted small mt-2 mb-0">
+                    Please keep this page open while we prepare your itinerary.
+                </p>
+            </div>
+
+            <div id="tripError" class="alert alert-danger mt-3"
+                role="alert" hidden></div>
+
+            <button id="planTripButton" type="submit"
+                class="btn btn-danger w-100">
                 Plan My Trip
             </button>
 
@@ -225,199 +538,551 @@
 
 <script>
 
-document.getElementById("tripForm").addEventListener("submit", async function(event) {
+    const tripForm = document.getElementById("tripForm");
 
-    event.preventDefault();
-
-    try {
-
-        // --------------------------------
-        // 1. Collect Trip Data
-        // --------------------------------
-
-        const tripData = {
-
-            destination:
-                document.getElementById("destination").value,
-
-            startDate:
-                document.getElementById("startDate").value,
-
-            endDate:
-                document.getElementById("endDate").value,
-
-            travellers:
-                Number(
-                    document.getElementById("travellers").value
-                ),
-
-            totalBudget:
-                Number(
-                    document.getElementById("totalBudget").value
-                ),
-
-            hotelId:
-                document.getElementById("hotelId").value
-
-        };
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
 
 
-        // --------------------------------
-        // 2. Create Trip
-        // --------------------------------
+    // --------------------------------
+    // 1. Multi-select Dropdown Logic
+    // --------------------------------
 
-        const tripResponse = await fetch("/api/trips", {
+    function initializeMultiSelect(config) {
 
-            method: "POST",
+        const container = document.getElementById(config.containerId);
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+        const trigger = container.querySelector(".multi-select-trigger");
+        const panel = container.querySelector(".multi-select-panel");
+        const searchInput = container.querySelector(".option-search");
+        const checkboxes = container.querySelectorAll(
+            '.multi-select-option input[type="checkbox"]'
+        );
 
-            body: JSON.stringify(tripData)
+        const tagsContainer = document.getElementById(config.tagsId);
+
+        const selectedValues = new Set();
+
+
+        // Open / Close Dropdown
+        trigger.addEventListener("click", function() {
+
+            const isOpen = panel.classList.toggle("show");
+
+            trigger.setAttribute("aria-expanded", isOpen);
+
+            if (isOpen) {
+                searchInput.focus();
+            }
 
         });
 
 
-        const tripResult = await tripResponse.json();
+        // Search Options
+        searchInput.addEventListener("input", function() {
+
+            const searchValue = this.value.toLowerCase();
+
+            container.querySelectorAll(".multi-select-option").forEach(option => {
+
+                const optionText = option.textContent.toLowerCase();
+
+                option.style.display = optionText.includes(searchValue)
+                    ? "flex"
+                    : "none";
+
+            });
+
+        });
 
 
-        if (!tripResponse.ok) {
+        // Update Selected Values
+        checkboxes.forEach(checkbox => {
 
-            throw new Error(
-                tripResult.message || "Unable to create trip"
-            );
+            checkbox.addEventListener("change", function() {
+
+                if (this.checked) {
+                    selectedValues.add(this.value);
+                } else {
+                    selectedValues.delete(this.value);
+                }
+
+                renderTags();
+
+            });
+
+        });
+
+
+        // Render Selected Tags
+        function renderTags() {
+
+            tagsContainer.innerHTML = "";
+
+            selectedValues.forEach(value => {
+
+                const tag = document.createElement("span");
+
+                tag.className = "selected-tag";
+
+                const text = document.createElement("span");
+                text.textContent = value;
+
+                const removeButton = document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.className = "remove-tag";
+                removeButton.textContent = "×";
+                removeButton.setAttribute("aria-label", `Remove ${value}`);
+
+                removeButton.addEventListener("click", function() {
+
+                    selectedValues.delete(value);
+
+                    const checkbox = Array.from(checkboxes).find(
+                        item => item.value === value
+                    );
+
+                    if (checkbox) {
+                        checkbox.checked = false;
+                    }
+
+                    renderTags();
+
+                });
+
+                tag.appendChild(text);
+                tag.appendChild(removeButton);
+
+                tagsContainer.appendChild(tag);
+
+            });
+
+
+            // Update Dropdown Placeholder
+            const triggerText = trigger.querySelector(".trigger-text");
+
+            if (selectedValues.size === 0) {
+
+                triggerText.textContent = config.placeholder;
+
+            } else {
+
+                triggerText.textContent =
+                    `${selectedValues.size} selected`;
+
+            }
 
         }
 
 
-        console.log("Trip created:", tripResult);
+        // Add Custom Value
+        document.getElementById(config.addButtonId)
+            .addEventListener("click", function() {
 
+                const input = document.getElementById(config.customInputId);
 
-        // --------------------------------
-        // 3. Collect Preference Data
-        // --------------------------------
+                const value = input.value.trim().toLowerCase();
 
-        const preferenceData = {
+                if (!value) {
+                    return;
+                }
 
-            interests:
-                document.getElementById("interests").value
+                const values = value
                     .split(",")
                     .map(item => item.trim())
-                    .filter(item => item !== ""),
+                    .filter(item => item !== "");
 
-            budgetLevel:
-                document.getElementById("budgetLevel").value,
+                values.forEach(item => {
 
-            travelPace:
-                document.getElementById("travelPace").value,
+                    selectedValues.add(item);
 
-            preferredActivities:
-                document.getElementById("preferredActivities").value
-                    .split(",")
-                    .map(item => item.trim())
-                    .filter(item => item !== ""),
+                    const existingCheckbox = Array.from(checkboxes).find(
+                        checkbox => checkbox.value === item
+                    );
 
-            mustVisitPlaces:
-                document.getElementById("mustVisitPlaces").value
-                    .split(",")
-                    .map(item => item.trim())
-                    .filter(item => item !== "")
+                    if (existingCheckbox) {
+                        existingCheckbox.checked = true;
+                    }
+
+                });
+
+                input.value = "";
+
+                renderTags();
+
+            });
+
+
+        // Add Custom Value Using Enter
+        document.getElementById(config.customInputId)
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    document.getElementById(config.addButtonId).click();
+
+                }
+
+            });
+
+
+        // Initial Render
+        renderTags();
+
+
+        // Return Selected Values
+        return function() {
+
+            return Array.from(selectedValues);
 
         };
 
+    }
 
-        // --------------------------------
-        // 4. Save Preferences
-        // --------------------------------
 
-        const preferenceResponse = await fetch(
-            "/api/preferences",
-            {
+    const getSelectedInterests = initializeMultiSelect({
 
-                method: "POST",
+        containerId: "interestsSelect",
+        tagsId: "interestsTags",
+        customInputId: "customInterest",
+        addButtonId: "addInterest",
+        placeholder: "Select your interests"
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+    });
 
-                body: JSON.stringify(preferenceData)
+
+    const getSelectedActivities = initializeMultiSelect({
+
+        containerId: "activitiesSelect",
+        tagsId: "activitiesTags",
+        customInputId: "customActivity",
+        addButtonId: "addActivity",
+        placeholder: "Select preferred activities"
+
+    });
+
+
+    // Close Dropdown When Clicking Outside
+    document.addEventListener("click", function(event) {
+
+        document.querySelectorAll(".multi-select").forEach(container => {
+
+            if (!container.contains(event.target)) {
+
+                const panel = container.querySelector(".multi-select-panel");
+                const trigger = container.querySelector(".multi-select-trigger");
+
+                panel.classList.remove("show");
+                trigger.setAttribute("aria-expanded", "false");
 
             }
-        );
+
+        });
+
+    });
 
 
-        const preferenceResult =
-            await preferenceResponse.json();
+    // --------------------------------
+    // 2. Date Helper Functions
+    // --------------------------------
 
+    function getLocalDateString(date) {
 
-        if (!preferenceResponse.ok) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
 
-            throw new Error(
-                preferenceResult.message ||
-                "Failed to save preferences"
-            );
-
-        }
-
-
-        console.log(
-            "Preference saved:",
-            preferenceResult
-        );
-
-
-        // --------------------------------
-        // 5. Generate Itinerary
-        // --------------------------------
-
-        const itineraryResponse = await fetch(
-            `/api/trips/${tripResult.trip._id}/itinerary`,
-            {
-                method: "POST"
-            }
-        );
-
-
-        const itineraryResult =
-            await itineraryResponse.json();
-
-
-        if (!itineraryResponse.ok) {
-
-            throw new Error(
-                itineraryResult.message ||
-                "Failed to generate itinerary"
-            );
-
-        }
-
-
-        console.log(
-            "Itinerary generated:",
-            itineraryResult
-        );
-
-
-        // --------------------------------
-        // 6. Redirect to Trip Page
-        // --------------------------------
-
-        window.location.href =
-            `/trips/${tripResult.trip._id}`;
-
-
-    } catch (error) {
-
-        console.error(
-            "Trip Planning Error:",
-            error
-        );
-
-        alert(error.message);
+        return `${year}-${month}-${day}`;
 
     }
 
-});
+
+    function getNextDate(dateString) {
+
+        const date = new Date(`${dateString}T00:00:00`);
+
+        date.setDate(date.getDate() + 1);
+
+        return getLocalDateString(date);
+
+    }
+
+
+    // --------------------------------
+    // 3. Initialize Date Restrictions
+    // --------------------------------
+
+    const today = getLocalDateString(new Date());
+
+    startDateInput.min = today;
+    endDateInput.min = getNextDate(today);
+
+
+    // --------------------------------
+    // 4. Update End Date
+    // --------------------------------
+
+    startDateInput.addEventListener("change", function() {
+
+        if (!this.value) {
+
+            endDateInput.min = getNextDate(today);
+
+            return;
+
+        }
+
+        endDateInput.min = getNextDate(this.value);
+
+        if (endDateInput.value && endDateInput.value <= this.value) {
+
+            endDateInput.value = "";
+
+        }
+
+    });
+
+
+    
+
+    // --------------------------------
+    // 5. Handle Form Submission
+    // --------------------------------
+
+    const planTripButton = document.getElementById("planTripButton");
+    const tripProgress = document.getElementById("tripProgress");
+    const progressTitle = document.getElementById("progressTitle");
+    const progressMessage = document.getElementById("progressMessage");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+    const tripError = document.getElementById("tripError");
+
+    let isSubmitting = false;
+
+    function showTripError(message) {
+        tripError.textContent = message;
+        tripError.hidden = false;
+        tripError.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    function updateProgress(percent, title, message) {
+        tripProgress.hidden = false;
+
+        progressTitle.textContent = title;
+        progressMessage.textContent = message;
+        progressPercent.textContent = `${percent}%`;
+
+        progressBar.style.width = `${percent}%`;
+        progressBar.parentElement.setAttribute("aria-valuenow", percent);
+    }
+
+    function setSubmittingState(isLoading) {
+        planTripButton.disabled = isLoading;
+
+        if (isLoading) {
+            planTripButton.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                    role="status" aria-hidden="true"></span>
+                Creating Your Trip...
+            `;
+        } else {
+            planTripButton.textContent = "Plan My Trip";
+        }
+    }
+
+    tripForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        tripError.hidden = true;
+
+        const currentDate = getLocalDateString(new Date());
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+
+        if (!tripForm.reportValidity()) return;
+
+        if (!startDate || !endDate) {
+            showTripError("Please select both travel dates.");
+            return;
+        }
+
+        if (startDate < currentDate) {
+            showTripError("Start date cannot be in the past.");
+            return;
+        }
+
+        if (endDate <= startDate) {
+            showTripError("End date must be after the start date.");
+            return;
+        }
+
+        const travellers = Number(
+            document.getElementById("travellers").value
+        );
+
+        const totalBudget = Number(
+            document.getElementById("totalBudget").value
+        );
+
+        if (!Number.isInteger(travellers) || travellers < 1) {
+            showTripError("Please enter a valid number of travellers.");
+            return;
+        }
+
+        if (!Number.isFinite(totalBudget) || totalBudget <= 0) {
+            showTripError("Please enter a budget greater than zero.");
+            return;
+        }
+
+        isSubmitting = true;
+        setSubmittingState(true);
+
+        try {
+            // 1. Collect Trip Data
+
+            const tripData = {
+                destination: document.getElementById("destination").value.trim(),
+                startDate: startDate,
+                endDate: endDate,
+                travellers: travellers,
+                totalBudget: totalBudget
+            };
+
+            // 2. Create Trip
+
+            updateProgress(
+                10,
+                "Creating your trip",
+                "Saving your destination, dates, traveller count and budget..."
+            );
+
+            const tripResponse = await fetch("/api/trips", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(tripData)
+            });
+
+            const tripResult = await tripResponse.json();
+
+            if (!tripResponse.ok) {
+                throw new Error(
+                    tripResult.message || "Unable to create trip."
+                );
+            }
+
+            if (!tripResult.trip || !tripResult.trip._id) {
+                throw new Error("Trip was created, but its ID was not returned.");
+            }
+
+            const tripId = tripResult.trip._id;
+
+            console.log("Trip created:", tripResult);
+
+            // 3. Collect Preference Data
+
+            const preferenceData = {
+                interests: getSelectedInterests(),
+
+                budgetLevel: document.getElementById("budgetLevel").value,
+
+                travelPace: document.getElementById("travelPace").value,
+
+                preferredActivities: getSelectedActivities(),
+
+                mustVisitPlaces: document
+                    .getElementById("mustVisitPlaces")
+                    .value
+                    .split(",")
+                    .map(item => item.trim())
+                    .filter(item => item !== "")
+            };
+
+            // 4. Save Preferences
+
+            updateProgress(
+                40,
+                "Saving your preferences",
+                "Personalizing the trip based on your interests and preferred activities..."
+            );
+
+            const preferenceResponse = await fetch("/api/preferences", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(preferenceData)
+            });
+
+            const preferenceResult = await preferenceResponse.json();
+
+            if (!preferenceResponse.ok) {
+                throw new Error(
+                    preferenceResult.message || "Failed to save preferences."
+                );
+            }
+
+            console.log("Preference saved:", preferenceResult);
+
+            // 5. Generate Itinerary
+
+            updateProgress(
+                65,
+                "Building your itinerary",
+                "Finding places and arranging activities for each day of your trip..."
+            );
+
+            const itineraryResponse = await fetch(
+                `/api/trips/${tripId}/itinerary`,
+                {
+                    method: "POST"
+                }
+            );
+
+            const itineraryResult = await itineraryResponse.json();
+
+            if (!itineraryResponse.ok) {
+                throw new Error(
+                    itineraryResult.message || "Failed to generate itinerary."
+                );
+            }
+
+            console.log("Itinerary generated:", itineraryResult);
+
+            // 6. Redirect to Trip Page
+
+            updateProgress(
+                100,
+                "Your trip is ready!",
+                "Your personalized itinerary has been generated. Redirecting..."
+            );
+
+            progressBar.classList.remove("progress-bar-animated");
+
+            window.location.href = `/trips/${tripId}`;
+
+        } catch (error) {
+            console.error("Trip Planning Error:", error);
+
+            showTripError(
+                error.message ||
+                "Something went wrong while planning your trip. Please try again."
+            );
+
+            isSubmitting = false;
+            setSubmittingState(false);
+
+            progressBar.classList.remove("progress-bar-animated");
+        }
+    });
 
 </script>

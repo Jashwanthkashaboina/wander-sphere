@@ -92,14 +92,20 @@ const sendBookingEmail = async({
 
     console.log("Before Email");
 
-    try{
-        await transporter.sendMail(mailOptions);
-        console.log("Email sent successfully");
-    } catch(err){
-        console.log('Email confirmation Error : ', err);
+    try {
+        const info = await transporter.sendMail(mailOptions);
+
+        console.log("Email sent successfully:", info.messageId);
+
+        return info;
+
+    } catch (err) {
+        console.error("Email confirmation error:", err);
+
+        throw err;
     }
 
-    console.log("After Email");
+    // console.log("After Email");
 
 };
 

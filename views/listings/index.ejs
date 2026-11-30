@@ -1,11 +1,182 @@
+
 <% layout("/layouts/boilerplate") -%>
+
 <style>
+    /* ================= HERO SECTION ================= */
+
+    .trip-hero {
+        position: relative;
+        min-height: 570px;
+        border-radius: 22px;
+        overflow: hidden;
+        margin: 1.5rem 0 3rem;
+        display: flex;
+        align-items: center;
+        background:
+            linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.75),
+                rgba(0, 0, 0, 0.25)
+            ),
+            url("https://www.canada-spirit.com/images/itineraries/calgary-to-jasper-icefields.jpg")
+            center/cover no-repeat;
+        color: white;
+    }
+
+    .hero-content {
+        max-width: 700px;
+        padding: 3rem 5%;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 20px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(12px);
+        color: white;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .badge-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ff4658;
+        color: white;
+        border-radius: 50%;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        padding: 8px 15px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+        font-size: 0.85rem;
+        margin-bottom: 1.3rem;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-content p {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 570px;
+        margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .plan-btn,
+    .explore-btn {
+        padding: 13px 25px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.25s ease;
+    }
+
+    .plan-btn {
+        background: #fe424d;
+        color: white;
+    }
+
+    .plan-btn:hover {
+        background: #e83240;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .explore-btn {
+        color: white;
+        border: 1px solid white;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .explore-btn:hover {
+        background: white;
+        color: #222;
+        transform: translateY(-3px);
+    }
+
+    /* ================= INTRO SECTION ================= */
+
+    .planning-intro {
+        text-align: center;
+        max-width: 700px;
+        margin: 0 auto 3rem;
+    }
+
+    .planning-intro h2 {
+        font-weight: 650;
+        margin-bottom: 0.8rem;
+    }
+
+    .planning-intro p {
+        color: #717171;
+        line-height: 1.7;
+    }
+
+    .planning-features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.2rem;
+        margin-bottom: 4rem;
+    }
+
+    .planning-feature {
+        padding: 1.5rem;
+        border: 1px solid #eee;
+        border-radius: 14px;
+        text-align: center;
+        background: white;
+    }
+
+    .planning-feature i {
+        font-size: 1.8rem;
+        color: #fe424d;
+        margin-bottom: 1rem;
+    }
+
+    .planning-feature h5 {
+        font-weight: 600;
+    }
+
+    .planning-feature p {
+        color: #717171;
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    /* ================= HOTEL FILTERS ================= */
+
     #filters {
         overflow: hidden;
         white-space: nowrap;
         position: relative;
         border-bottom: 1px solid #eee;
-        padding: 0.5rem 0;
+        padding: 0.8rem 0;
+        margin-bottom: 1.5rem;
     }
 
     .filters-track {
@@ -14,7 +185,7 @@
     }
 
     .filters-track:hover {
-        animation-play-state: paused; /* pause on hover */
+        animation-play-state: paused;
     }
 
     .filter {
@@ -25,10 +196,9 @@
 
     .filter:hover {
         opacity: 1;
-        transform: scale(1.05);
+        transform: translateY(-5px);
         transition: all 0.3s ease;
         cursor: pointer;
-        transform: translateY(-7px);
     }
 
     .filter i {
@@ -37,9 +207,9 @@
 
     .filter p {
         font-size: 0.8rem;
+        margin-bottom: 0;
     }
 
-    /* Scrolling Animation */
     @keyframes scrollLeft {
         0% {
             transform: translateX(0);
@@ -48,57 +218,272 @@
             transform: translateX(-50%);
         }
     }
+
+    /* ================= HOTEL CARDS ================= */
+
+    .listing-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .listing-card {
+        border: none;
+        margin-bottom: 2rem;
+        transition: 0.25s ease;
+    }
+
+    .listing-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .listing-card img {
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    .stays-heading {
+        margin-bottom: 0.5rem;
+    }
+
+    .stays-description {
+        color: #717171;
+        margin-bottom: 1.5rem;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media(max-width: 768px) {
+
+        .trip-hero {
+            min-height: 480px;
+            margin-top: 1rem;
+        }
+
+        .hero-content {
+            padding: 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 2.6rem;
+        }
+
+        .planning-features {
+            grid-template-columns: 1fr;
+        }
+
+    }
 </style>
 
 
-<div id="filters">
-  <div class="filters-track">
-    <div class="filter"><i class="fa-solid fa-fire"></i><p>Trending</p></div>
-    <div class="filter"><i class="fa-solid fa-bed"></i><p>Rooms</p></div>
-    <div class="filter"><i class="fa-solid fa-city"></i><p>Iconic Cities</p></div>
-    <div class="filter"><i class="fa-solid fa-umbrella-beach"></i><p>Beach</p></div>
-    <div class="filter"><i class="fa-solid fa-water"></i><p>Lake Front</p></div>
-    <div class="filter"><i class="fa-solid fa-mountain-sun"></i><p>Mountains</p></div>
-    <div class="filter"><i class="fa-solid fa-campground"></i><p>Camping</p></div>
-    <div class="filter"><i class="fa-solid fa-cow"></i><p>Farms</p></div>
-    <div class="filter"><i class="fa-solid fa-snowflake"></i><p>Snow</p></div>
-    <div class="filter"><i class="fa-solid fa-street-view"></i><p>Street View</p></div>
-    <div class="filter"><i class="fa-solid fa-vihara"></i><p>Village</p></div>
-    <div class="filter"><i class="fa-solid fa-igloo"></i><p>Igloo</p></div>
+<!-- ================= HERO ================= -->
 
-    <!-- Duplicate filters once for seamless looping -->
-    <div class="filter"><i class="fa-solid fa-fire"></i><p>Trending</p></div>
-    <div class="filter"><i class="fa-solid fa-bed"></i><p>Rooms</p></div>
-    <div class="filter"><i class="fa-solid fa-city"></i><p>Iconic Cities</p></div>
-    <div class="filter"><i class="fa-solid fa-umbrella-beach"></i><p>Beach</p></div>
-    <div class="filter"><i class="fa-solid fa-water"></i><p>Lake Front</p></div>
-    <div class="filter"><i class="fa-solid fa-mountain-sun"></i><p>Mountains</p></div>
-    <div class="filter"><i class="fa-solid fa-campground"></i><p>Camping</p></div>
-    <div class="filter"><i class="fa-solid fa-cow"></i><p>Farms</p></div>
-    <div class="filter"><i class="fa-solid fa-snowflake"></i><p>Snow</p></div>
-    <div class="filter"><i class="fa-solid fa-street-view"></i><p>Street View</p></div>
-    <div class="filter"><i class="fa-solid fa-vihara"></i><p>Village</p></div>
-    <div class="filter"><i class="fa-solid fa-igloo"></i><p>Igloo</p></div>
-  </div>
-</div>
+<section class="trip-hero">
 
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-    <% for(let listing of allListings){%>
-        <a href="/listings/<%=listing._id%>" class="listing-link">
-            <div class="card col listing-card" >
-                <img src="<%= listing.image.url %>" class="card-img-top" 
-                alt="<%= listing.title %>" 
-                style="height: 20rem;">
-                    <!-- To add effect on card when we hover over it -->
-                <div class="card-img-overlay"></div>
-                    <div class="card-body"> 
-                        <p class="card-text">
-                            <b><%= listing.title%></b><br/>
-                            <%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %> /night
-                            <!-- <i class="tax-info">&nbsp;&nbsp; +18% GST</i> -->
-                        </p>
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            <span class="badge-icon">
+                <i class="fa-solid fa-route"></i>
+            </span>
+            <span>Thoughtfully planned for you</span>
+        </div>
+
+        <h1>
+            Your journey,<br>
+            thoughtfully planned.
+        </h1>
+
+        <p>
+            Plan personalized trips, discover places and find
+            the right stay — all in one place.
+            Your next adventure starts here.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="/trips/new" class="plan-btn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Plan My Trip
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="#explore-stays" class="explore-btn">
+                Explore Stays
+                <i class="fa-solid fa-arrow-down"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= PLANNING INTRO ================= -->
+
+<section class="planning-intro">
+
+    <h2>More than just finding a stay.</h2>
+
+    <p>
+        From choosing your destination to planning activities
+        and booking the perfect hotel, WanderSphere helps you
+        organize your entire journey.
+    </p>
+
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section class="planning-features">
+
+    <div class="planning-feature">
+
+        <i class="fa-solid fa-map-location-dot"></i>
+
+        <h5>Personalized Itineraries</h5>
+
+        <p>
+            Get day-wise travel plans based on your interests
+            and preferences.
+        </p>
+
+    </div>
+
+    <div class="planning-feature">
+
+        <i class="fa-solid fa-wallet"></i>
+
+        <h5>Smart Budget Planning</h5>
+
+        <p>
+            Plan activities and stays while keeping your
+            overall trip budget in mind.
+        </p>
+
+    </div>
+
+    <div class="planning-feature">
+
+        <i class="fa-solid fa-hotel"></i>
+
+        <h5>Recommended Stays</h5>
+
+        <p>
+            Discover hotels that complement your itinerary,
+            location and budget.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================= EXPLORE STAYS ================= -->
+
+<section id="explore-stays">
+
+    <div class="mb-4">
+
+        <h2 class="stays-heading">
+            Explore Stays
+        </h2>
+
+        <p class="stays-description">
+            Looking for a place to stay?
+            Browse our available properties.
+        </p>
+
+    </div>
+
+
+    <!-- HOTEL CATEGORY FILTERS -->
+
+    <div id="filters">
+
+        <div class="filters-track">
+
+            <% const categories = [
+                ["fa-fire", "Trending"],
+                ["fa-bed", "Rooms"],
+                ["fa-city", "Iconic Cities"],
+                ["fa-umbrella-beach", "Beach"],
+                ["fa-water", "Lake Front"],
+                ["fa-mountain-sun", "Mountains"],
+                ["fa-campground", "Camping"],
+                ["fa-cow", "Farms"],
+                ["fa-snowflake", "Snow"],
+                ["fa-street-view", "Street View"],
+                ["fa-vihara", "Village"],
+                ["fa-igloo", "Igloo"]
+            ]; %>
+
+            <% for(let repeat = 0; repeat < 2; repeat++) { %>
+
+                <% for(let category of categories) { %>
+
+                    <div class="filter">
+
+                        <i class="fa-solid <%= category[0] %>"></i>
+
+                        <p><%= category[1] %></p>
+
                     </div>
-            </div>
-        </a>
-    <%}%>
-</div>
+
+                <% } %>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXISTING HOTEL LISTINGS -->
+
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+
+        <% for(let listing of allListings) { %>
+
+            <a
+                href="/listings/<%= listing._id %>"
+                class="listing-link"
+            >
+
+                <div class="card col listing-card">
+
+                    <img
+                        src="<%= listing.image.url %>"
+                        class="card-img-top"
+                        alt="<%= listing.title %>"
+                        style="height: 20rem;"
+                    >
+
+                    <div class="card-img-overlay"></div>
+
+                    <div class="card-body">
+
+                        <p class="card-text">
+
+                            <b><%= listing.title %></b>
+                            <br>
+
+                            <%= listing.price
+                                ? listing.price.toLocaleString("en-IN")
+                                : "N/A"
+                            %> /night
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        <% } %>
+
+    </div>
+
+</section>

@@ -2,9 +2,195 @@ const Trip = require("../models/trip.js");
 const Listing = require("../models/listing.js");
 const calculateHotelScore = require("../utils/hotelScorer.js");
 const Itinerary = require("../models/itinerary.js");
+const Preference = require("../models/preference.js");
+const POI = require("../models/poi.js");
+const generateItinerary = require("../utils/itineraryGenerator.js");
 const getWeather = require("../utils/getWeather.js");
 const detectWeatherDisruption = require("../utils/weatherDisruptionDetector.js");
 const Disruption = require("../models/disruption.js");
+const mongoose = require('mongoose');
+
+// Fetch POIs belonging only to the requested destination.
+const getDestinationPOIs = async (destination) => {
+
+    const normalizedDestination = String(destination || "").trim();
+
+    if (!normalizedDestination) {
+        return [];
+    }
+
+    const escapedDestination = normalizedDestination.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+    );
+
+    return POI.find({
+        destination: {
+            $regex: `^${escapedDestination}$`,
+            $options: "i"
+        }
+    });
+};
+
+
+// =========================
+// Hotel Discovery Helpers
+// =========================
+
+const HOTEL_SEARCH_RADIUS_KM = 30;
+
+
+// Calculate distance using Haversine formula.
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+
+    const earthRadius = 6371;
+
+    const toRadians = (degree) => {
+        return degree * (Math.PI / 180);
+    };
+
+    const dLat = toRadians(lat2 - lat1);
+    const dLon = toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+    const c =
+        2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+    return earthRadius * c;
+};
+
+
+// Get valid POI coordinates from itinerary.
+const getItineraryCoordinates = (itinerary) => {
+
+    const coordinates = [];
+
+    for (const day of itinerary.days) {
+
+        for (const activity of day.activities) {
+
+            const poi = activity.poiId;
+
+            if (!poi || !poi.location) {
+                continue;
+            }
+
+            const latitude = Number(poi.location.latitude);
+            const longitude = Number(poi.location.longitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                continue;
+            }
+
+            coordinates.push({
+                latitude,
+                longitude
+            });
+        }
+    }
+
+    return coordinates;
+};
+
+
+// Find hotels near itinerary POIs.
+const findNearbyHotels = async (itinerary) => {
+
+    const poiCoordinates =
+        getItineraryCoordinates(itinerary);
+
+    if (poiCoordinates.length === 0) {
+        return [];
+    }
+
+    const allHotels = await Listing.find({
+        "geometry.coordinates": {
+            $exists: true
+        }
+    });
+
+    const nearbyHotels = [];
+
+    for (const hotel of allHotels) {
+
+        if (
+            !hotel.geometry ||
+            !Array.isArray(hotel.geometry.coordinates) ||
+            hotel.geometry.coordinates.length < 2
+        ) {
+            continue;
+        }
+
+        // GeoJSON coordinates: [longitude, latitude].
+        const longitude = Number(
+            hotel.geometry.coordinates[0]
+        );
+
+        const latitude = Number(
+            hotel.geometry.coordinates[1]
+        );
+
+        if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            continue;
+        }
+
+        let minimumDistance = Infinity;
+
+        for (const poi of poiCoordinates) {
+
+            const distance = calculateDistance(
+                latitude,
+                longitude,
+                poi.latitude,
+                poi.longitude
+            );
+
+            minimumDistance = Math.min(
+                minimumDistance,
+                distance
+            );
+        }
+
+        if (minimumDistance <= HOTEL_SEARCH_RADIUS_KM) {
+
+            nearbyHotels.push({
+                hotel,
+                distanceFromNearestPOI: Number(
+                    minimumDistance.toFixed(2)
+                )
+            });
+        }
+    }
+
+    return nearbyHotels;
+};
+
+
+// =========================
+// Create Trip
+// =========================
 
 module.exports.createTrip = async (req, res) => {
 
@@ -20,13 +206,21 @@ module.exports.createTrip = async (req, res) => {
         } = req.body;
 
         const trip = new Trip({
+
             userId: req.user._id,
+
             destination,
+
             startDate,
+
             endDate,
+
             travellers,
+
             totalBudget,
-            hotelId
+
+            hotelId: hotelId || null
+
         });
 
         await trip.save();
@@ -43,9 +237,15 @@ module.exports.createTrip = async (req, res) => {
         res.status(500).json({
             message: "Unable to create trip"
         });
+
     }
+
 };
 
+
+// =========================
+// Get Trip
+// =========================
 
 module.exports.getTrip = async (req, res) => {
 
@@ -57,9 +257,11 @@ module.exports.getTrip = async (req, res) => {
         }).populate("hotelId");
 
         if (!trip) {
+
             return res.status(404).json({
                 message: "Trip not found"
             });
+
         }
 
         res.json(trip);
@@ -71,8 +273,15 @@ module.exports.getTrip = async (req, res) => {
         res.status(500).json({
             message: "Unable to fetch trip"
         });
+
     }
+
 };
+
+
+// =========================
+// Get Nearby Hotels
+// =========================
 
 module.exports.getHotels = async (req, res) => {
 
@@ -84,28 +293,44 @@ module.exports.getHotels = async (req, res) => {
         });
 
         if (!trip) {
+
             return res.status(404).json({
                 message: "Trip not found"
             });
+
         }
 
-        const hotels = await Listing.find({
-            location: {
-                $regex: trip.destination,
-                $options: "i"
-            }
-        });
+        const itinerary = await Itinerary
+            .findOne({
+                tripId: trip._id
+            })
+            .populate("days.activities.poiId");
+
+        if (!itinerary) {
+
+            return res.status(404).json({
+                message: "Itinerary not found"
+            });
+
+        }
+
+        const nearbyHotels =
+            await findNearbyHotels(itinerary);
+
+        const hotels = nearbyHotels.map(item => ({
+            ...item.hotel.toObject(),
+            distanceFromNearestPOI:
+                item.distanceFromNearestPOI
+        }));
 
         res.json({
-            hotels
+            hotels,
+            searchRadiusKm: HOTEL_SEARCH_RADIUS_KM
         });
 
     } catch (err) {
 
-        console.error(
-            "Hotel Fetch Error:",
-            err
-        );
+        console.error("Hotel Fetch Error:", err);
 
         res.status(500).json({
             message: "Unable to fetch hotels"
@@ -116,25 +341,27 @@ module.exports.getHotels = async (req, res) => {
 };
 
 
+// =========================
+// Get Hotel Recommendation
+// =========================
+
 module.exports.getHotelRecomendation = async (req, res) => {
 
     try {
-        // console.log('Reached Hotel Recomendation Route');
 
-        // Get trip
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
         });
 
         if (!trip) {
+
             return res.status(404).json({
                 message: "Trip not found"
             });
+
         }
 
-
-        // Get itinerary
         const itinerary = await Itinerary
             .findOne({
                 tripId: trip._id
@@ -142,61 +369,55 @@ module.exports.getHotelRecomendation = async (req, res) => {
             .populate("days.activities.poiId");
 
         if (!itinerary) {
+
             return res.status(404).json({
                 message: "Itinerary not found"
             });
+
         }
 
+        const nearbyHotels =
+            await findNearbyHotels(itinerary);
 
-        // Get hotels in destination
-        const hotels = await Listing.find({
-            location: {
-                $regex: trip.destination,
-                $options: "i"
-            }
-        });
-
-
-        // console.log("Destination:", trip.destination);
-        // console.log("Hotels found:", hotels.length);
-
-
-        // Calculate score for every hotel
         const recommendations = [];
 
-        for (const hotel of hotels) {
+        for (const item of nearbyHotels) {
 
-            const result =
-                await calculateHotelScore(
-                    hotel,
-                    trip,
-                    itinerary
-                );
+            const hotel = item.hotel;
 
-            // console.log(hotel.title, "=>", result);
+            const result = await calculateHotelScore(
+                hotel,
+                trip,
+                itinerary
+            );
 
             if (result === -1) {
                 continue;
             }
 
             recommendations.push({
+
                 hotel,
+
                 score: result.score,
+
                 averageTravelTime:
-                    result.averageTravelTime
+                    result.averageTravelTime,
+
+                distanceFromNearestPOI:
+                    item.distanceFromNearestPOI
+
             });
 
         }
 
-
-        // Highest score first
         recommendations.sort(
             (a, b) => b.score - a.score
         );
-        
 
         res.json({
-            recommendations
+            recommendations,
+            searchRadiusKm: HOTEL_SEARCH_RADIUS_KM
         });
 
     } catch (err) {
@@ -211,11 +432,15 @@ module.exports.getHotelRecomendation = async (req, res) => {
         });
 
     }
+
 };
 
 
+// =========================
+// Select / Remove Hotel
+// =========================
 
-// Select hotel for trip
+
 module.exports.selectHotel = async (req, res) => {
 
     try {
@@ -231,6 +456,17 @@ module.exports.selectHotel = async (req, res) => {
             });
         }
 
+        // Remove selected hotel if no hotelId is provided.
+        if (!req.body.hotelId) {
+
+            trip.hotelId = null;
+            await trip.save();
+
+            return res.json({
+                message: "Hotel removed successfully"
+            });
+        }
+
         const hotel = await Listing.findById(req.body.hotelId);
 
         if (!hotel) {
@@ -239,32 +475,301 @@ module.exports.selectHotel = async (req, res) => {
             });
         }
 
-        trip.hotelId = hotel._id;
+        const existingItinerary = await Itinerary.findOne({
+            tripId: trip._id
+        });
 
-        await trip.save();
+        if (!existingItinerary) {
+            return res.status(404).json({
+                message: "Itinerary not found. Generate an itinerary first."
+            });
+        }
 
-        res.json({
-            message: "Hotel selected successfully",
-            hotelId: hotel._id
+        // Capture the itinerary version for concurrency protection.
+        const originalVersion = existingItinerary.__v;
+
+        const preference = await Preference.findOne({
+            userId: req.user._id
+        });
+
+        if (!preference) {
+            return res.status(404).json({
+                message: "Preferences not found"
+            });
+        }
+
+        // Validate trip dates.
+        const checkIn = new Date(trip.startDate);
+        const checkOut = new Date(trip.endDate);
+
+        const nights = Math.ceil(
+            (checkOut - checkIn) / (1000 * 60 * 60 * 24)
+        );
+
+        if (!Number.isFinite(nights) || nights <= 0) {
+            return res.status(400).json({
+                message: "Invalid trip dates"
+            });
+        }
+
+        // Calculate hotel and activity budgets.
+        const nightlyRate = Number(hotel.price);
+
+        if (!Number.isFinite(nightlyRate) || nightlyRate < 0) {
+            return res.status(400).json({
+                message: "Selected hotel has an invalid price"
+            });
+        }
+
+        const hotelCost = nights * nightlyRate;
+        const activityBudget = Number(trip.totalBudget) - hotelCost;
+
+        if (!Number.isFinite(activityBudget) || activityBudget < 0) {
+            return res.status(400).json({
+                message: "Hotel cost exceeds the total trip budget",
+                hotelCost,
+                totalBudget: trip.totalBudget
+            });
+        }
+
+        // IMPORTANT: Fetch only destination-specific POIs.
+        const allPOIs = await getDestinationPOIs(
+            trip.destination
+        );
+
+        if (allPOIs.length === 0) {
+            return res.status(404).json({
+                message: `No attractions are currently available for ${trip.destination}`
+            });
+        }
+
+        let remainingPOIs = [...allPOIs];
+        let dailyRemainingBudget = activityBudget;
+
+        const startTime = 10 * 60;
+        const endTime = 20 * 60;
+
+        const newDays = [];
+
+        // Use a map to resolve generated POI names.
+        const poiByName = new Map(
+            allPOIs.map(poi => [poi.name, poi])
+        );
+
+        // Consolidate must-visit results across all days.
+        const includedMustVisits = new Set();
+        const unavailableMustVisits = new Set();
+        const unplannedMustVisits = new Map();
+
+        // Generate itinerary for every trip day.
+        for (let dayIndex = 0; dayIndex < nights; dayIndex++) {
+
+            const generated = await generateItinerary(
+                preference,
+                [...remainingPOIs],
+                hotel,
+                startTime,
+                endTime,
+                dailyRemainingBudget,
+                allPOIs
+            );
+
+            const activities = generated.map(item => {
+
+                const poi = poiByName.get(item.poi);
+
+                if (!poi) {
+                    throw new Error(
+                        `Generated POI could not be found: ${item.poi}`
+                    );
+                }
+
+                return {
+                    poiId: poi._id,
+                    startTime: item.startTime,
+                    endTime: item.endTime,
+                    travelTime: item.travelTime,
+                    estimatedCost: Number(poi.entryCost) || 0
+                };
+            });
+
+            const dailyCost = activities.reduce(
+                (total, activity) =>
+                    total + activity.estimatedCost,
+                0
+            );
+
+            const date = new Date(
+                checkIn.getTime() +
+                dayIndex * 24 * 60 * 60 * 1000
+            );
+
+            newDays.push({
+                date,
+                activities,
+                dailyCost
+            });
+
+            // Merge must-visit results from this day.
+            const report = generated.mustVisitReport || {};
+
+            (report.included || []).forEach(name => {
+                includedMustVisits.add(name);
+                unavailableMustVisits.delete(name);
+                unplannedMustVisits.delete(name);
+            });
+
+            (report.unavailable || []).forEach(name => {
+                if (!includedMustVisits.has(name)) {
+                    unavailableMustVisits.add(name);
+                }
+            });
+
+            (report.unplanned || []).forEach(item => {
+                if (
+                    !includedMustVisits.has(item.name) &&
+                    !unavailableMustVisits.has(item.name)
+                ) {
+                    unplannedMustVisits.set(item.name, item);
+                }
+            });
+
+            // Deduct today's activity cost.
+            dailyRemainingBudget -= dailyCost;
+
+            // Prevent duplicate POIs on subsequent days.
+            const visitedPOIIds = new Set(
+                activities.map(activity =>
+                    activity.poiId.toString()
+                )
+            );
+
+            remainingPOIs = remainingPOIs.filter(
+                poi => !visitedPOIIds.has(
+                    poi._id.toString()
+                )
+            );
+        }
+
+        const totalActivityCost = newDays.reduce(
+            (total, day) => total + day.dailyCost,
+            0
+        );
+
+        // Final budget validation.
+        if (totalActivityCost > activityBudget + 0.01) {
+            return res.status(400).json({
+                message: "Generated itinerary exceeds the available activity budget"
+            });
+        }
+
+        const mustVisitReport = {
+            included: [...includedMustVisits],
+            unavailable: [...unavailableMustVisits],
+            unplanned: [...unplannedMustVisits.values()]
+        };
+
+        // Save selected hotel and itinerary atomically.
+        const session = await mongoose.startSession();
+
+        try {
+
+            await session.withTransaction(async () => {
+
+                const updatedTrip = await Trip.updateOne(
+                    {
+                        _id: trip._id,
+                        userId: req.user._id
+                    },
+                    {
+                        $set: {
+                            hotelId: hotel._id
+                        }
+                    },
+                    { session }
+                );
+
+                if (updatedTrip.matchedCount !== 1) {
+                    throw new Error("Unable to update trip hotel.");
+                }
+
+                const updatedItinerary = await Itinerary.updateOne(
+                    {
+                        _id: existingItinerary._id,
+                        __v: originalVersion
+                    },
+                    {
+                        $set: {
+                            days: newDays,
+                            totalCost: totalActivityCost,
+                            mustVisitReport
+                        },
+                        $inc: {
+                            __v: 1
+                        }
+                    },
+                    {
+                        session,
+                        runValidators: true
+                    }
+                );
+
+                if (updatedItinerary.matchedCount !== 1) {
+
+                    const error = new Error(
+                        "Itinerary was modified by another request. Please refresh and try again."
+                    );
+
+                    error.statusCode = 409;
+
+                    throw error;
+                }
+
+            });
+
+        } finally {
+            await session.endSession();
+        }
+
+        const updatedItinerary = await Itinerary.findById(
+            existingItinerary._id
+        );
+
+        return res.json({
+            success: true,
+            message: "Hotel selected and itinerary re-optimized successfully",
+            hotelId: hotel._id,
+            hotelCost,
+            activityBudget,
+            itinerary: updatedItinerary
         });
 
     } catch (err) {
 
         console.error("Select Hotel Error:", err);
 
-        res.status(500).json({
-            message: "Unable to select hotel"
+        return res.status(err.statusCode || 500).json({
+            message: err.statusCode
+                ? err.message
+                : "Unable to select hotel and re-optimize itinerary"
         });
 
     }
+
 };
 
 
 
+
+
+// =========================
+// Check Weather Disruption
+// =========================
+
+
+
 module.exports.checkWeatherDisruption = async (req, res) => {
-
     try {
-
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
@@ -276,7 +781,11 @@ module.exports.checkWeatherDisruption = async (req, res) => {
             });
         }
 
-        const itinerary = await Itinerary.findOne({tripId: trip._id}).populate("days.activities.poiId");
+        const itinerary = await Itinerary
+            .findOne({
+                tripId: trip._id
+            })
+            .populate("days.activities.poiId");
 
         if (!itinerary) {
             return res.status(404).json({
@@ -284,82 +793,149 @@ module.exports.checkWeatherDisruption = async (req, res) => {
             });
         }
 
+        const affectedActivities = [];
+        const failedActivities = [];
 
-        
-        const pois = [];
-
-        for (const day of itinerary.days) {
+        for (let dayIndex = 0; dayIndex < itinerary.days.length; dayIndex++) {
+            const day = itinerary.days[dayIndex];
 
             for (const activity of day.activities) {
+                const poi = activity.poiId;
 
-                if (activity.poiId) {
-                    pois.push(activity.poiId);
+                if (!poi || !poi.location) {
+                    continue;
                 }
+                
+                let failureStage = "weather_fetch";
 
+                try {
+                    const weather = await getWeather(
+                        poi.location.latitude,
+                        poi.location.longitude
+                    );
+
+                    failureStage = "disruption_processing";
+
+                    const disrupted = detectWeatherDisruption(
+                        weather,
+                        poi
+                    );
+
+                    if (!disrupted) {
+                        // Resolve an existing active disruption if weather improves.
+                        await Disruption.findOneAndUpdate(
+                            {
+                                tripId: trip._id,
+                                type: "weather",
+                                affectedPOI: poi._id,
+                                status: "active"
+                            },
+                            {
+                                $set: {
+                                    status: "resolved",
+                                    resolvedAt: new Date()
+                                }
+                            },
+                            {
+                                new: true,
+                                runValidators: true
+                            }
+                        );
+
+                        continue;
+                    }
+
+                    // Find or create an active weather disruption.
+                    let disruption;
+                    try {
+                        disruption = await Disruption.findOneAndUpdate(
+                            {
+                                tripId: trip._id,
+                                type: "weather",
+                                affectedPOI: poi._id,
+                                status: "active"
+                            },
+                            {
+                                $set: {
+                                    severity: weather.condition === "Thunderstorm"
+                                        ? "high"
+                                        : "medium",
+                                    description: `Weather disruption detected at ${poi.name}: ${weather.condition}`
+                                },
+                                $setOnInsert: {
+                                    detectedAt: new Date()
+                                }
+                            },
+                            {
+                                upsert: true,
+                                new: true,
+                                setDefaultsOnInsert: true,
+                                runValidators: true
+                            }
+                        );
+                    } catch (error) {
+                        if (error.code !== 11000) {
+                            throw error;
+                        }
+
+                        disruption = await Disruption.findOne({
+                            tripId: trip._id,
+                            type: "weather",
+                            affectedPOI: poi._id,
+                            status: "active"
+                        });
+
+                        if (!disruption) {
+                            throw error;
+                        }
+                    }
+
+                    affectedActivities.push({
+                        day: day.date,
+                        dayIndex,
+                        poiId: poi._id,
+                        poiName: poi.name,
+                        disruptionId: disruption._id,
+                        type: disruption.type,
+                        severity: disruption.severity,
+                        weather
+                    });
+
+                } catch (error) {
+                    console.error(
+                        `Weather check failed for ${poi.name}:`,
+                        error.message
+                    );
+
+                    failedActivities.push({
+                        day: day.date,
+                        dayIndex,
+                        poiName: poi.name,
+                        reason: failureStage
+                    });
+                }
             }
         }
 
-        console.log("POIs in itinerary:");
-        console.log(pois);
+        const requiresReplanning = affectedActivities.length > 0;
 
-
-        let disruptedPOIs = [];
-
-        for (const poi of pois) {
-
-            // const weather = await getWeather(
-            //     poi.location.latitude,
-            //     poi.location.longitude
-            // );
-
-            const weather = {
-                condition: "Thunderstorm"
-            };
-
-            const disrupted = detectWeatherDisruption(
-                weather,
-                poi
-            );
-
-            if (disrupted) {
-                disruptedPOIs.push(poi);
-                await Disruption.create({
-                    tripId: trip._id,
-                    type: "weather",
-                    severity: "high",
-                    affectedPOI: poi._id,
-                    description: `Weather disruption detected at ${poi.name}`
-                });
-            }
-
-            console.log(
-                poi.name,
-                weather,
-                "Disrupted:",
-                disrupted
-            );
-        }
-
-        console.log("Disrupted POIs:", disruptedPOIs);
-        if (disruptedPOIs.length === 0) {
-            return res.json({
-                message: "No weather disruption detected"
-            });
-        }
-
-        console.log("Itinerary found:");
-        console.log(itinerary);
-
-        res.json({
-            message: "Weather disruption check completed"
+        return res.json({
+            requiresReplanning,
+            affectedActivities,
+            failedActivities,
+            message: requiresReplanning
+                        ? "Weather disruptions affect your itinerary."
+                        : failedActivities.length > 0
+                            ? "Some activities could not be checked or processed."
+                            : "No weather disruption detected."
         });
 
     } catch (err) {
-
         console.error("Weather Disruption Error:", err);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Unable to check weather disruption"
         });
     }
 };
+

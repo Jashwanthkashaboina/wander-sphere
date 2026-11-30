@@ -1,21 +1,41 @@
+
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
 
 const poiSchema = new Schema({
+
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
+    },
+
+    destination: {
+        type: String,
+        required: true,
+        trim: true,
+        index: true
     },
 
     category: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     location: {
-        latitude: Number,
-        longitude: Number
+        latitude: {
+            type: Number,
+            min: -90,
+            max: 90
+        },
+
+        longitude: {
+            type: Number,
+            min: -180,
+            max: 180
+        }
     },
 
     openingHours: {
@@ -25,12 +45,14 @@ const poiSchema = new Schema({
 
     visitDuration: {
         type: Number,
-        required: true
+        required: true,
+        min: 1
     },
 
     entryCost: {
         type: Number,
-        default: 0
+        default: 0,
+        min: 0
     },
 
     indoorOutdoor: {
@@ -40,8 +62,11 @@ const poiSchema = new Schema({
 
     popularity: {
         type: Number,
-        default: 0
+        default: 0,
+        min: 0
     }
+
 }, { timestamps: true });
+
 
 module.exports = mongoose.model("POI", poiSchema);
