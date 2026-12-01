@@ -1,12 +1,28 @@
+
 const detectWeatherDisruption = (weather, poi) => {
 
-    if (poi.indoorOutdoor === "indoor") {
+    // Validate inputs.
+    if (!weather || !poi) {
         return false;
     }
 
+    if (typeof weather.condition !== "string") {
+        return false;
+    }
+
+    // Indoor activities are not affected by these weather rules.
     if (
-        weather.condition === "Thunderstorm" ||
-        weather.condition === "Heavy Rain"
+        String(poi.indoorOutdoor || "").trim().toLowerCase() === "indoor"
+    ) {
+        return false;
+    }
+
+    const condition = weather.condition.trim().toLowerCase();
+
+    // Detect severe weather conditions.
+    if (
+        condition === "thunderstorm" ||
+        condition === "heavy rain"
     ) {
         return true;
     }

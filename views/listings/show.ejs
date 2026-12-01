@@ -52,7 +52,7 @@
             <div class="card-body mt-4">
 
                 <h5 class="fw-bold mb-3">
-                    Hosted by: <%= listing.owner.username %>
+                    Hosted by: <%= listing.owner.username.split('@')[0] %>
                 </h5>
 
                 <hr>
@@ -399,7 +399,7 @@
                     <div class="card-body">
 
                         <h5 class="card-title">
-                            @<%= review.author.username %>
+                            @<%= review.author.username[0] %>
                         </h5>
 
                         <p

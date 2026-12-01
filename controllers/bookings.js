@@ -1,4 +1,3 @@
-
 const Booking = require('../models/booking');
 const Listing = require('../models/listing');
 const razorpay = require('../utils/razorpay');
@@ -764,6 +763,7 @@ module.exports.verifyPayment = async (req, res) => {
 
 // RENDER PAYMENT PAGE
 
+
 module.exports.renderPaymentPage = async (req, res) => {
     try {
         const { bookingId } = req.params;
@@ -775,40 +775,35 @@ module.exports.renderPaymentPage = async (req, res) => {
 
         const booking = await Booking.findOne({
             _id: bookingId,
-            user: req.user._id
+            user: req.user._id,
+            status: "pending"
         }).populate("listing");
 
         if (!booking || !booking.listing) {
-            req.flash("error", "Booking not found.");
+            req.flash("error", "Booking not found or no longer available.");
             return res.redirect("/profile");
         }
 
         if (
-            booking.status !== "pending" ||
             !booking.expiresAt ||
             booking.expiresAt <= new Date()
         ) {
-            if (booking.status === "pending") {
-                await Booking.updateOne(
-                    {
-                        _id: bookingId,
-                        user: req.user._id,
-                        status: "pending"
-                    },
-                    {
-                        $set: {
-                            status: "cancelled"
-                        },
-                        $unset: {
-                            orderCreationToken: 1,
-                            orderCreationLockUntil: 1
-                        }
+            await Booking.updateOne(
+                {
+                    _id: bookingId,
+                    user: req.user._id,
+                    status: "pending"
+                },
+                {
+                    $set: { status: "cancelled" },
+                    $unset: {
+                        orderCreationToken: 1,
+                        orderCreationLockUntil: 1
                     }
-                );
-            }
+                }
+            );
 
             req.flash("error", "Your reservation has expired.");
-
             return res.redirect(`/listings/${booking.listing._id}`);
         }
 
@@ -818,10 +813,10 @@ module.exports.renderPaymentPage = async (req, res) => {
         console.error("Payment page error:", err);
 
         req.flash("error", "Unable to open payment page.");
-
         return res.redirect("/profile");
     }
 };
+
 
 
 

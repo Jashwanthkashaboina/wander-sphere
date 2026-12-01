@@ -1,12 +1,18 @@
+
 const express = require("express");
 const router = express.Router();
 
 const { isLoggedIn } = require("../middleware.js");
-const { createDisruption, 
-        getDisruptions, 
-        checkDisruption, 
-        replanItinerary 
-    } = require("../controllers/disruption.js");
+
+const {
+    createDisruption,
+    getDisruptions,
+    checkDisruption
+} = require("../controllers/disruption.js");
+
+const {
+    replanItinerary
+} = require("../controllers/itinerary.js");
 
 
 // CREATE DISRUPTION

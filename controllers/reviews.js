@@ -1,39 +1,117 @@
+const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 
-module.exports.createReview = async(req,res)=>{
-    // console.log("✅ Review route reached!");--- we can debug like this
-    // console.log("Body:", req.body); 
-    // res.send("Route reached!");
-    
-    let listing = await Listing.findById(req.params.id);
-    let newReview = new Review(req.body.review);
-    newReview.author = req.user._id; // we are getting user from passport
-    listing.reviews.push(newReview); 
-    //the above line .....we have one listing means detail view
-    // In that we are pushing our review to the review part....means
-    //listing.reviews.push(newReview);
 
-    await newReview.save();
-    await listing.save(); // we need to await this bcoz we made changes in existing doc
-    //so we need to save the changes
-    req.flash("success","New Review Added");
-    res.redirect(`/listings/${listing._id}`);
+// Create Review
+module.exports.createReview = async (req, res) => {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+        req.flash("error", "Invalid listing ID");
+        return res.redirect("/listings");
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        let listing;
+
+        await session.withTransaction(async () => {
+            listing = await Listing.findById(id).session(session);
+
+            if (!listing) {
+                const error = new Error("Listing not found");
+                error.status = 404;
+                throw error;
+            }
+
+            const newReview = new Review({
+                ...req.body.review,
+                author: req.user._id
+            });
+
+            await newReview.save({ session });
+
+            listing.reviews.push(newReview._id);
+
+            await listing.save({ session });
+        });
+
+        req.flash("success", "New Review Added");
+        return res.redirect(`/listings/${id}`);
+
+    } catch (err) {
+        if (err.status === 404) {
+            req.flash("error", "Listing does not exist");
+            return res.redirect("/listings");
+        }
+
+        throw err;
+
+    } finally {
+        await session.endSession();
+    }
 };
 
 
-module.exports.deleteReview = async(req,res)=>{
-    let {id,reviewId} = req.params;
-    //we need to delete from review from reviews section 
-    //And we need to delete it from database mean reviews array of listing
-    // the following steps do 
-    // 1.delete that review from reviews array
+// Delete Review
+module.exports.deleteReview = async (req, res) => {
+    const { id, reviewId } = req.params;
 
-    await Listing.findByIdAndUpdate(id,{$pull: {reviews: reviewId}});
+    if (
+        !mongoose.isValidObjectId(id) ||
+        !mongoose.isValidObjectId(reviewId)
+    ) {
+        req.flash("error", "Invalid listing or review ID");
+        return res.redirect("/listings");
+    }
 
-    //2. Delete it from the reviews section
+    const session = await mongoose.startSession();
 
-    await Review.findByIdAndDelete(reviewId);
-    req.flash("success","Review Deleted!");
-    res.redirect(`/listings/${id}`);
+    try {
+        await session.withTransaction(async () => {
+            const listing = await Listing.findById(id).session(session);
+            const review = await Review.findById(reviewId).session(session);
+
+            if (!listing || !review) {
+                const error = new Error("Listing or review not found");
+                error.status = 404;
+                throw error;
+            }
+
+            const reviewExists = listing.reviews.some(
+                reviewRef => reviewRef.equals(review._id)
+            );
+
+            if (!reviewExists) {
+                const error = new Error("Review does not belong to this listing");
+                error.status = 404;
+                throw error;
+            }
+
+            listing.reviews.pull(review._id);
+
+            await listing.save({ session });
+
+            await Review.deleteOne(
+                { _id: review._id },
+                { session }
+            );
+        });
+
+        req.flash("success", "Review Deleted!");
+        return res.redirect(`/listings/${id}`);
+
+    } catch (err) {
+        if (err.status === 404) {
+            req.flash("error", err.message);
+            return res.redirect(`/listings/${id}`);
+        }
+
+        throw err;
+
+    } finally {
+        await session.endSession();
+    }
 };

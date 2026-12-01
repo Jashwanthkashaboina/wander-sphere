@@ -441,6 +441,7 @@ module.exports.getHotelRecomendation = async (req, res) => {
 // =========================
 
 
+
 module.exports.selectHotel = async (req, res) => {
 
     try {
@@ -456,25 +457,27 @@ module.exports.selectHotel = async (req, res) => {
             });
         }
 
-        // Remove selected hotel if no hotelId is provided.
-        if (!req.body.hotelId) {
+        // Determine whether a hotel is being selected or removed.
+        let hotel = null;
 
-            trip.hotelId = null;
-            await trip.save();
+        if (req.body.hotelId) {
 
-            return res.json({
-                message: "Hotel removed successfully"
-            });
+            if (!mongoose.isValidObjectId(req.body.hotelId)) {
+                return res.status(400).json({
+                    message: "Invalid hotel ID"
+                });
+            }
+
+            hotel = await Listing.findById(req.body.hotelId);
+
+            if (!hotel) {
+                return res.status(404).json({
+                    message: "Hotel not found"
+                });
+            }
         }
 
-        const hotel = await Listing.findById(req.body.hotelId);
-
-        if (!hotel) {
-            return res.status(404).json({
-                message: "Hotel not found"
-            });
-        }
-
+        // Fetch existing itinerary.
         const existingItinerary = await Itinerary.findOne({
             tripId: trip._id
         });
@@ -485,7 +488,7 @@ module.exports.selectHotel = async (req, res) => {
             });
         }
 
-        // Capture the itinerary version for concurrency protection.
+        // Capture itinerary version for concurrency protection.
         const originalVersion = existingItinerary.__v;
 
         const preference = await Preference.findOne({
@@ -513,7 +516,15 @@ module.exports.selectHotel = async (req, res) => {
         }
 
         // Calculate hotel and activity budgets.
-        const nightlyRate = Number(hotel.price);
+        const totalBudget = Number(trip.totalBudget);
+
+        if (!Number.isFinite(totalBudget) || totalBudget < 0) {
+            return res.status(400).json({
+                message: "Invalid trip budget"
+            });
+        }
+
+        const nightlyRate = hotel ? Number(hotel.price) : 0;
 
         if (!Number.isFinite(nightlyRate) || nightlyRate < 0) {
             return res.status(400).json({
@@ -522,17 +533,20 @@ module.exports.selectHotel = async (req, res) => {
         }
 
         const hotelCost = nights * nightlyRate;
-        const activityBudget = Number(trip.totalBudget) - hotelCost;
 
-        if (!Number.isFinite(activityBudget) || activityBudget < 0) {
+        // When hotel is removed, hotelCost becomes zero
+        // and the full trip budget becomes available.
+        const activityBudget = totalBudget - hotelCost;
+
+        if (activityBudget < 0) {
             return res.status(400).json({
                 message: "Hotel cost exceeds the total trip budget",
                 hotelCost,
-                totalBudget: trip.totalBudget
+                totalBudget
             });
         }
 
-        // IMPORTANT: Fetch only destination-specific POIs.
+        // Fetch only destination-specific POIs.
         const allPOIs = await getDestinationPOIs(
             trip.destination
         );
@@ -551,7 +565,7 @@ module.exports.selectHotel = async (req, res) => {
 
         const newDays = [];
 
-        // Use a map to resolve generated POI names.
+        // Resolve generated POI names to database documents.
         const poiByName = new Map(
             allPOIs.map(poi => [poi.name, poi])
         );
@@ -669,7 +683,7 @@ module.exports.selectHotel = async (req, res) => {
             unplanned: [...unplannedMustVisits.values()]
         };
 
-        // Save selected hotel and itinerary atomically.
+        // Save hotel selection/removal and itinerary atomically.
         const session = await mongoose.startSession();
 
         try {
@@ -683,14 +697,16 @@ module.exports.selectHotel = async (req, res) => {
                     },
                     {
                         $set: {
-                            hotelId: hotel._id
+                            hotelId: hotel ? hotel._id : null
                         }
                     },
                     { session }
                 );
 
                 if (updatedTrip.matchedCount !== 1) {
-                    throw new Error("Unable to update trip hotel.");
+                    throw new Error(
+                        "Unable to update trip hotel."
+                    );
                 }
 
                 const updatedItinerary = await Itinerary.updateOne(
@@ -737,8 +753,10 @@ module.exports.selectHotel = async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Hotel selected and itinerary re-optimized successfully",
-            hotelId: hotel._id,
+            message: hotel
+                ? "Hotel selected and itinerary re-optimized successfully"
+                : "Hotel removed and itinerary re-optimized successfully",
+            hotelId: hotel ? hotel._id : null,
             hotelCost,
             activityBudget,
             itinerary: updatedItinerary
@@ -751,12 +769,13 @@ module.exports.selectHotel = async (req, res) => {
         return res.status(err.statusCode || 500).json({
             message: err.statusCode
                 ? err.message
-                : "Unable to select hotel and re-optimize itinerary"
+                : "Unable to update hotel and re-optimize itinerary"
         });
 
     }
 
 };
+
 
 
 

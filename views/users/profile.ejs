@@ -154,15 +154,45 @@
                                                             <%= booking.status %>
                                                         </span>
 
-                                                        <button
-                                                            type="button"
-                                                            class="btn btn-outline-danger rounded-pill px-3"
-                                                            onclick="toggleConfirm('<%= booking._id %>')"
-                                                        >
-                                                            Cancel Booking
-                                                        </button>
+                                                        <% if (booking.status === "pending" || booking.status === "confirmed") { %>
+
+                                                            <button
+                                                                type="button"
+                                                                class="btn btn-outline-danger rounded-pill px-3"
+                                                                onclick="toggleConfirm('<%= booking._id %>')"
+                                                            >
+                                                                Cancel Booking
+                                                            </button>
+
+                                                        <% } %>
 
                                                     </div>
+
+                                                    <% if (booking.status === "pending" || booking.status === "confirmed") { %>
+
+                                                        <div
+                                                            id="confirm-<%= booking._id %>"
+                                                            class="confirm-box mt-3"
+                                                        >
+                                                            <div class="alert alert-danger d-flex justify-content-between align-items-center mb-0">
+
+                                                                <span>
+                                                                    Are you sure you want to cancel this booking?
+                                                                </span>
+
+                                                                <form
+                                                                    action="/bookings/<%= booking._id %>?_method=DELETE"
+                                                                    method="POST"
+                                                                >
+                                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                                        Yes, Cancel
+                                                                    </button>
+                                                                </form>
+
+                                                            </div>
+                                                        </div>
+
+                                                    <% } %>
 
                                                     <div
                                                         id="confirm-<%= booking._id %>"

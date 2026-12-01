@@ -3,6 +3,79 @@ const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
 
+
+const activitySchema = new Schema({
+
+    poiId: {
+        type: Schema.Types.ObjectId,
+        ref: "POI",
+        required: true
+    },
+
+    startTime: {
+        type: Number,
+        min: 0,
+        max: 1440
+    },
+
+    endTime: {
+        type: Number,
+        min: 0,
+        max: 1440
+    },
+
+    travelTime: {
+        type: Number,
+        min: 0,
+        default: 0
+    },
+
+    estimatedCost: {
+        type: Number,
+        default: 0,
+        min: 0
+    }
+
+}, { _id: true });
+
+
+activitySchema.pre("validate", function () {
+
+    if (
+        this.startTime != null &&
+        this.endTime != null &&
+        this.endTime <= this.startTime
+    ) {
+        this.invalidate(
+            "endTime",
+            "End time must be after start time"
+        );
+    }
+
+});
+
+
+const daySchema = new Schema({
+
+    date: {
+        type: Date,
+        required: true
+    },
+
+    activities: {
+        type: [activitySchema],
+        default: []
+    },
+
+    dailyCost: {
+        type: Number,
+        default: 0,
+        min: 0
+    }
+
+});
+
+
 const itinerarySchema = new Schema({
 
     tripId: {
@@ -11,51 +84,10 @@ const itinerarySchema = new Schema({
         required: true
     },
 
-    days: [
-        {
-            date: {
-                type: Date,
-                required: true
-            },
-
-            activities: [
-                {
-                    poiId: {
-                        type: Schema.Types.ObjectId,
-                        ref: "POI",
-                        required: true
-                    },
-
-                    startTime: {
-                        type: Number,
-                        min: 0
-                    },
-
-                    endTime: {
-                        type: Number,
-                        min: 0
-                    },
-
-                    travelTime: {
-                        type: Number,
-                        min: 0
-                    },
-
-                    estimatedCost: {
-                        type: Number,
-                        default: 0,
-                        min: 0
-                    }
-                }
-            ],
-
-            dailyCost: {
-                type: Number,
-                default: 0,
-                min: 0
-            }
-        }
-    ],
+    days: {
+        type: [daySchema],
+        default: []
+    },
 
     totalCost: {
         type: Number,
@@ -65,10 +97,13 @@ const itinerarySchema = new Schema({
 
     stabilityScore: {
         type: Number,
-        default: 1
+        default: 1,
+        min: 0,
+        max: 1
     },
 
     mustVisitReport: {
+
         included: {
             type: [String],
             default: []
@@ -79,8 +114,8 @@ const itinerarySchema = new Schema({
             default: []
         },
 
-        unplanned: [
-            {
+        unplanned: {
+            type: [{
                 name: {
                     type: String,
                     required: true
@@ -90,8 +125,10 @@ const itinerarySchema = new Schema({
                     type: String,
                     default: "Could not be scheduled"
                 }
-            }
-        ]
+            }],
+            default: []
+        }
+
     }
 
 }, { timestamps: true });

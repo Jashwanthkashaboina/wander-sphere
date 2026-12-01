@@ -1,11 +1,11 @@
-
 const mongoose = require("mongoose");
+const Disruption = require("../models/disruption.js");
 const Trip = require("../models/trip.js");
 const Preference = require("../models/preference.js");
 const POI = require("../models/poi.js");
 const Itinerary = require("../models/itinerary.js");
 const Listing = require("../models/listing.js");
-const Disruption = require("../models/disruption.js");
+
 const generateItinerary = require("../utils/itineraryGenerator.js");
 
 
@@ -13,114 +13,33 @@ const generateItinerary = require("../utils/itineraryGenerator.js");
 // HELPER FUNCTIONS
 // =====================================================
 
-// Escape special characters before using a destination in a regex.
-const escapeRegex = (value) => {
-    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
-
-
-// Normalize names for case-insensitive comparison.
 const normalizeName = (name) => {
     return String(name || "").trim().toLowerCase();
 };
 
 
-// Fetch POIs belonging only to the requested destination.
+// Fetch POIs belonging only to the trip destination.
 const getDestinationPOIs = async (destination) => {
-    const normalizedDestination = String(destination || "").trim();
 
-    if (!normalizedDestination) {
+    const escapedDestination = String(destination || "")
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    if (!escapedDestination) {
         return [];
     }
 
     return POI.find({
         destination: {
-            $regex: `^${escapeRegex(normalizedDestination)}$`,
+            $regex: `^${escapedDestination}$`,
             $options: "i"
         }
     });
 };
 
 
-// Create an empty must-visit report.
-const createMustVisitReport = () => ({
-    included: new Set(),
-    unavailable: new Set(),
-    unplanned: new Map()
-});
-
-
-// Merge reports generated for individual days.
-const mergeMustVisitReport = (combined, report = {}) => {
-
-    (report.included || []).forEach(name => {
-        const key = normalizeName(name);
-
-        combined.included.add(key);
-        combined.unavailable.delete(key);
-        combined.unplanned.delete(key);
-    });
-
-    (report.unplanned || []).forEach(item => {
-        const key = normalizeName(item.name);
-
-        if (
-            !combined.included.has(key) &&
-            !combined.unavailable.has(key)
-        ) {
-            combined.unplanned.set(key, item);
-        }
-    });
-
-    (report.unavailable || []).forEach(name => {
-        const key = normalizeName(name);
-
-        if (
-            !combined.included.has(key) &&
-            !combined.unplanned.has(key)
-        ) {
-            combined.unavailable.add(key);
-        }
-    });
-};
-
-
-// Format the consolidated report.
-const formatMustVisitReport = (report) => ({
-    included: [...report.included],
-    unavailable: [...report.unavailable],
-    unplanned: [...report.unplanned.values()]
-});
-
-
-// Recalculate the must-visit report using the complete itinerary.
-const buildMustVisitReport = (
-    preference,
-    allPOIs,
-    itinerary,
-    previousReport = {}
-) => {
-
-    const requestedPlaces = preference.mustVisitPlaces || [];
-
-    const scheduledPOIIds = new Set();
-
-    itinerary.days.forEach(day => {
-        day.activities.forEach(activity => {
-            scheduledPOIIds.add(
-                activity.poiId.toString()
-            );
-        });
-    });
-
-    const previousUnplanned = new Map();
-
-    (previousReport.unplanned || []).forEach(item => {
-        previousUnplanned.set(
-            normalizeName(item.name),
-            item.reason
-        );
-    });
+// Calculate the must-visit report using the final itinerary.
+const calculateMustVisitReport = (preference, allPOIs, days) => {
 
     const report = {
         included: [],
@@ -128,36 +47,87 @@ const buildMustVisitReport = (
         unplanned: []
     };
 
-    requestedPlaces.forEach(place => {
+    const requestedPlaces = [
+        ...new Set(
+            (preference.mustVisitPlaces || [])
+                .map(normalizeName)
+                .filter(Boolean)
+        )
+    ];
 
-        const normalizedPlace = normalizeName(place);
+    const scheduledPOIIds = new Set();
 
-        const matchingPOI = allPOIs.find(
-            poi => normalizeName(poi.name) === normalizedPlace
-        );
+    days.forEach(day => {
 
-        // Requested place does not exist in the destination database.
-        if (!matchingPOI) {
-            report.unavailable.push(place);
-            return;
-        }
+        day.activities.forEach(activity => {
 
-        // Requested place is already scheduled.
-        if (scheduledPOIIds.has(matchingPOI._id.toString())) {
-            report.included.push(place);
-            return;
-        }
+            if (activity.poiId) {
+                scheduledPOIIds.add(
+                    activity.poiId.toString()
+                );
+            }
 
-        // Place exists but could not be scheduled.
-        report.unplanned.push({
-            name: place,
-            reason:
-                previousUnplanned.get(normalizedPlace) ||
-                "Could not be scheduled"
         });
+
     });
 
+
+    for (const requestedName of requestedPlaces) {
+
+        const matchingPOI = allPOIs.find(
+            poi => normalizeName(poi.name) === requestedName
+        );
+
+        if (!matchingPOI) {
+
+            report.unavailable.push(requestedName);
+
+            continue;
+        }
+
+
+        if (scheduledPOIIds.has(matchingPOI._id.toString())) {
+
+            report.included.push(matchingPOI.name);
+
+        } else {
+
+            report.unplanned.push({
+                name: matchingPOI.name,
+                reason: "Could not be scheduled"
+            });
+
+        }
+
+    }
+
     return report;
+};
+
+
+// Convert generator output into database activities.
+const convertGeneratedActivities = (generated, availablePOIs) => {
+
+    return generated.map(item => {
+
+        const poi = availablePOIs.find(
+            p => normalizeName(p.name) === normalizeName(item.poi)
+        );
+
+        if (!poi) {
+            throw new Error(`Unable to find generated POI: ${item.poi}`);
+        }
+
+        return {
+            poiId: poi._id,
+            startTime: item.startTime,
+            endTime: item.endTime,
+            travelTime: item.travelTime,
+            estimatedCost: Number(poi.entryCost || 0)
+        };
+
+    });
+
 };
 
 
@@ -166,6 +136,7 @@ const buildMustVisitReport = (
 // =====================================================
 
 const itineraryGenerator = async (req, res) => {
+
     try {
 
         const trip = await Trip.findOne({
@@ -179,19 +150,13 @@ const itineraryGenerator = async (req, res) => {
             });
         }
 
-        // Capture existing itinerary version BEFORE generation starts.
-        const existingItinerary = await Itinerary.findOne({
-            tripId: trip._id
-        });
 
-        const originalVersion = existingItinerary
-            ? existingItinerary.__v
-            : null;
+        // Hotel is optional.
 
-        // Hotel is optional for initial itinerary generation.
         let hotel = null;
 
         if (trip.hotelId) {
+
             hotel = await Listing.findById(trip.hotelId);
 
             if (!hotel) {
@@ -199,33 +164,60 @@ const itineraryGenerator = async (req, res) => {
                     message: "Hotel not found"
                 });
             }
+
         }
+
+
+        // Calculate trip duration.
 
         const checkIn = new Date(trip.startDate);
         const checkOut = new Date(trip.endDate);
 
+        if (
+            !Number.isFinite(checkIn.getTime()) ||
+            !Number.isFinite(checkOut.getTime()) ||
+            checkOut <= checkIn
+        ) {
+            return res.status(400).json({
+                message: "Invalid trip dates"
+            });
+        }
+
         const nights = Math.ceil(
-            (checkOut - checkIn) /
-            (1000 * 60 * 60 * 24)
+            (checkOut - checkIn) / (1000 * 60 * 60 * 24)
         );
 
         const totalDays = nights;
 
-        // Calculate remaining activity budget.
-        let hotelCost = 0;
 
-        if (hotel) {
-            hotelCost = nights * hotel.price;
+        // Calculate activity budget after hotel cost.
+
+        const totalBudget = Number(trip.totalBudget);
+        const hotelPrice = hotel ? Number(hotel.price) : 0;
+
+        if (
+            !Number.isFinite(totalBudget) ||
+            totalBudget < 0 ||
+            !Number.isFinite(hotelPrice) ||
+            hotelPrice < 0
+        ) {
+            return res.status(400).json({
+                message: "Invalid trip budget or hotel price"
+            });
         }
 
-        const remainingBudget =
-            trip.totalBudget - hotelCost;
+        const hotelCost = nights * hotelPrice;
+
+        const remainingBudget = totalBudget - hotelCost;
 
         if (remainingBudget < 0) {
             return res.status(400).json({
                 message: "Hotel cost exceeds the total trip budget"
             });
         }
+
+
+        // Fetch user preferences.
 
         const preference = await Preference.findOne({
             userId: req.user._id
@@ -237,17 +229,19 @@ const itineraryGenerator = async (req, res) => {
             });
         }
 
-        // Fetch POIs only for this trip's destination.
+
+        // Fetch destination-specific POIs.
+
         const allPOIs = await getDestinationPOIs(
             trip.destination
         );
 
         if (allPOIs.length === 0) {
             return res.status(404).json({
-                message: `No attractions are currently available for ${trip.destination}`,
-                destination: trip.destination
+                message: "No points of interest found for this destination"
             });
         }
+
 
         let remainingPOIs = [...allPOIs];
 
@@ -256,10 +250,10 @@ const itineraryGenerator = async (req, res) => {
         const startTime = 10 * 60;
         const endTime = 20 * 60;
 
-        let allDays = [];
+        const allDays = [];
 
-        // Consolidated must-visit report for the complete trip.
-        const combinedMustVisitReport = createMustVisitReport();
+
+        // Generate each day.
 
         for (let day = 0; day < totalDays; day++) {
 
@@ -275,154 +269,122 @@ const itineraryGenerator = async (req, res) => {
                 allPOIs
             );
 
-            allDays.push(generated);
-
-            // Merge this day's must-visit report.
-            mergeMustVisitReport(
-                combinedMustVisitReport,
-                generated.mustVisitReport
+            const activities = convertGeneratedActivities(
+                generated,
+                remainingPOIs
             );
 
-            const dayCost = generated.reduce((total, item) => {
+            allDays.push(activities);
 
-                const poi = remainingPOIs.find(
-                    p => p.name === item.poi
-                );
 
-                return total + (poi ? poi.entryCost : 0);
+            // Calculate the day's activity cost.
 
-            }, 0);
+            const dayCost = activities.reduce(
+                (total, activity) => {
+                    return total + activity.estimatedCost;
+                },
+                0
+            );
 
             dailyRemainingBudget -= dayCost;
 
-            const visitedPOIIds = generated.map(item => {
 
-                const poi = remainingPOIs.find(
-                    p => p.name === item.poi
-                );
+            // Remove POIs already scheduled on this trip.
 
-                return poi ? poi._id.toString() : null;
-
-            }).filter(Boolean);
+            const visitedPOIIds = new Set(
+                activities.map(activity => activity.poiId.toString())
+            );
 
             remainingPOIs = remainingPOIs.filter(
-                poi => !visitedPOIIds.includes(
-                    poi._id.toString()
-                )
+                poi => !visitedPOIIds.has(poi._id.toString())
             );
+
         }
 
-        const days = allDays.map((generated, index) => {
 
-            const activities = generated.map(item => {
+        // Prepare database days.
 
-                const poi = allPOIs.find(
-                    p => p.name === item.poi
-                );
-
-                if (!poi) return null;
-
-                return {
-                    poiId: poi._id,
-                    startTime: item.startTime,
-                    endTime: item.endTime,
-                    travelTime: item.travelTime,
-                    estimatedCost: poi.entryCost
-                };
-
-            }).filter(Boolean);
+        const days = allDays.map((activities, index) => {
 
             const date = new Date(trip.startDate);
+
             date.setDate(date.getDate() + index);
+
+            const dailyCost = activities.reduce(
+                (total, activity) => total + activity.estimatedCost,
+                0
+            );
 
             return {
                 date,
                 activities,
-                dailyCost: activities.reduce(
-                    (total, activity) =>
-                        total + activity.estimatedCost,
-                    0
-                )
+                dailyCost
             };
+
         });
+
+
+        // Calculate total activity cost.
 
         const totalCost = days.reduce(
             (total, day) => total + day.dailyCost,
             0
         );
 
-        // Prepare the consolidated must-visit report.
-        const formattedReport = formatMustVisitReport(
-            combinedMustVisitReport
+
+        // Calculate the final must-visit report.
+
+        const mustVisitReport = calculateMustVisitReport(
+            preference,
+            allPOIs,
+            days
         );
 
-        // Save the generated itinerary safely.
-        let itinerary;
 
-        if (existingItinerary) {
+        // Save or update the itinerary.
 
-            // Update only if nobody modified the itinerary meanwhile.
-            itinerary = await Itinerary.findOneAndUpdate(
-                {
-                    _id: existingItinerary._id,
-                    __v: originalVersion
-                },
-                {
-                    $set: {
-                        days,
-                        totalCost,
-                        mustVisitReport: formattedReport
-                    },
-                    $inc: {
-                        __v: 1
-                    }
-                },
-                {
-                    new: true,
-                    runValidators: true
-                }
-            );
+        let itinerary = await Itinerary.findOne({
+            tripId: trip._id
+        });
 
-            if (!itinerary) {
-                return res.status(409).json({
-                    message: "Itinerary was modified by another request. Please refresh and try again."
-                });
-            }
+        if (itinerary) {
+
+            itinerary.days = days;
+            itinerary.totalCost = totalCost;
+            itinerary.mustVisitReport = mustVisitReport;
+
+            await itinerary.save();
 
         } else {
 
-            // Unique tripId index prevents duplicate first-time itineraries.
             itinerary = new Itinerary({
                 tripId: trip._id,
                 days,
                 totalCost,
-                mustVisitReport: formattedReport
+                mustVisitReport
             });
 
             await itinerary.save();
+
         }
+
 
         return res.status(201).json({
             message: "Itinerary generated successfully",
-            itinerary,
-            mustVisitReport: formattedReport
+            itinerary
         });
+
 
     } catch (err) {
 
         console.error("Itinerary Generation Error:", err);
 
-        // Another request may have created the first itinerary.
-        if (err.code === 11000) {
-            return res.status(409).json({
-                message: "An itinerary was already generated for this trip. Please refresh and try again."
-            });
-        }
-
         return res.status(500).json({
             message: "Unable to generate itinerary"
         });
+
     }
+
 };
 
 
@@ -431,6 +393,7 @@ const itineraryGenerator = async (req, res) => {
 // =====================================================
 
 const getItinerary = async (req, res) => {
+
     try {
 
         const trip = await Trip.findOne({
@@ -444,9 +407,11 @@ const getItinerary = async (req, res) => {
             });
         }
 
+
         const itinerary = await Itinerary.findOne({
             tripId: trip._id
         }).populate("days.activities.poiId");
+
 
         if (!itinerary) {
             return res.status(404).json({
@@ -454,19 +419,22 @@ const getItinerary = async (req, res) => {
             });
         }
 
-        res.json({
-            itinerary,
-            mustVisitReport: itinerary.mustVisitReport
+
+        return res.json({
+            itinerary
         });
+
 
     } catch (err) {
 
         console.error("Fetch Itinerary Error:", err);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Unable to fetch itinerary"
         });
+
     }
+
 };
 
 
@@ -475,7 +443,9 @@ const getItinerary = async (req, res) => {
 // =====================================================
 
 const deleteItinerary = async (req, res) => {
+
     try {
+
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
@@ -487,6 +457,7 @@ const deleteItinerary = async (req, res) => {
             });
         }
 
+
         const itinerary = await Itinerary.findOne({
             tripId: trip._id
         });
@@ -497,19 +468,18 @@ const deleteItinerary = async (req, res) => {
             });
         }
 
-        // Capture version before making changes.
-        const originalVersion = itinerary.__v;
 
         const poiId = req.params.poiId;
 
         let activityFound = false;
 
+
         itinerary.days.forEach(day => {
+
             const originalLength = day.activities.length;
 
             day.activities = day.activities.filter(
-                activity =>
-                    activity.poiId.toString() !== poiId
+                activity => activity.poiId.toString() !== poiId
             );
 
             if (day.activities.length !== originalLength) {
@@ -517,11 +487,12 @@ const deleteItinerary = async (req, res) => {
             }
 
             day.dailyCost = day.activities.reduce(
-                (total, activity) =>
-                    total + Number(activity.estimatedCost || 0),
+                (total, activity) => total + activity.estimatedCost,
                 0
             );
+
         });
+
 
         if (!activityFound) {
             return res.status(404).json({
@@ -529,70 +500,55 @@ const deleteItinerary = async (req, res) => {
             });
         }
 
+
+        // Recalculate total cost.
+
         itinerary.totalCost = itinerary.days.reduce(
-            (total, day) =>
-                total + Number(day.dailyCost || 0),
+            (total, day) => total + day.dailyCost,
             0
         );
 
-        // Refresh must-visit report after removing an activity.
+
+        // Update must-visit report after deletion.
+
+        const allPOIs = await getDestinationPOIs(
+            trip.destination
+        );
+
         const preference = await Preference.findOne({
             userId: req.user._id
         });
 
         if (preference) {
-            const allPOIs = await getDestinationPOIs(
-                trip.destination
-            );
 
-            itinerary.mustVisitReport = buildMustVisitReport(
+            itinerary.mustVisitReport = calculateMustVisitReport(
                 preference,
                 allPOIs,
-                itinerary,
-                itinerary.mustVisitReport
+                itinerary.days
             );
+
         }
 
-        // Update only if nobody modified the itinerary meanwhile.
-        const updatedItinerary = await Itinerary.findOneAndUpdate(
-            {
-                _id: itinerary._id,
-                __v: originalVersion
-            },
-            {
-                $set: {
-                    days: itinerary.days,
-                    totalCost: itinerary.totalCost,
-                    mustVisitReport: itinerary.mustVisitReport
-                },
-                $inc: {
-                    __v: 1
-                }
-            },
-            {
-                new: true,
-                runValidators: true
-            }
-        );
 
-        if (!updatedItinerary) {
-            return res.status(409).json({
-                message: "Itinerary was modified by another request. Please refresh and try again."
-            });
-        }
+        await itinerary.save();
+
 
         return res.json({
             message: "Activity removed successfully",
-            itinerary: updatedItinerary
+            itinerary
         });
 
+
     } catch (err) {
+
         console.error("Delete Activity Error:", err);
 
         return res.status(500).json({
             message: "Unable to remove activity"
         });
+
     }
+
 };
 
 
@@ -601,9 +557,26 @@ const deleteItinerary = async (req, res) => {
 // =====================================================
 
 const regenerateDay = async (req, res) => {
+
     try {
-        const { tripId, dayIndex } = req.params;
+
+        const {
+            tripId,
+            dayIndex
+        } = req.params;
+
         const index = Number(dayIndex);
+
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0
+        ) {
+            return res.status(400).json({
+                message: "Invalid day index"
+            });
+        }
+
 
         const trip = await Trip.findOne({
             _id: tripId,
@@ -616,6 +589,7 @@ const regenerateDay = async (req, res) => {
             });
         }
 
+
         const itinerary = await Itinerary.findOne({
             tripId: trip._id
         });
@@ -626,18 +600,13 @@ const regenerateDay = async (req, res) => {
             });
         }
 
-        // Capture version before making changes.
-        const originalVersion = itinerary.__v;
 
-        if (
-            !Number.isInteger(index) ||
-            index < 0 ||
-            !itinerary.days[index]
-        ) {
+        if (index >= itinerary.days.length) {
             return res.status(404).json({
                 message: "Day not found"
             });
         }
+
 
         const preference = await Preference.findOne({
             userId: req.user._id
@@ -649,47 +618,66 @@ const regenerateDay = async (req, res) => {
             });
         }
 
-        // Day regeneration is hotel-aware.
-        const hotel = await Listing.findById(trip.hotelId);
 
-        if (!hotel) {
-            return res.status(404).json({
-                message: "Hotel not found"
-            });
+        // Hotel is optional during day regeneration.
+
+        let hotel = null;
+
+        if (trip.hotelId) {
+
+            hotel = await Listing.findById(trip.hotelId);
+
+            if (!hotel) {
+                return res.status(404).json({
+                    message: "Hotel not found"
+                });
+            }
+
         }
 
-        // Fetch POIs only for this trip's destination.
+
+        // Fetch POIs for this destination only.
+
         const allPOIs = await getDestinationPOIs(
             trip.destination
         );
 
         if (allPOIs.length === 0) {
             return res.status(404).json({
-                message: `No attractions are currently available for ${trip.destination}`,
-                destination: trip.destination
+                message: "No points of interest found for this destination"
             });
         }
 
+
         // Collect POIs used on other days.
-        const usedPOIIds = [];
+        // The selected day's existing POIs remain eligible.
+
+        const usedPOIIds = new Set();
 
         itinerary.days.forEach((day, currentIndex) => {
+
             if (currentIndex === index) {
                 return;
             }
 
             day.activities.forEach(activity => {
-                usedPOIIds.push(activity.poiId.toString());
+
+                if (activity.poiId) {
+                    usedPOIIds.add(activity.poiId.toString());
+                }
+
             });
+
         });
 
-        // Exclude POIs assigned to other days.
+
         const availablePOIs = allPOIs.filter(
-            poi =>
-                !usedPOIIds.includes(poi._id.toString())
+            poi => !usedPOIIds.has(poi._id.toString())
         );
 
-        // Calculate total activity budget after hotel cost.
+
+        // Calculate available activity budget.
+
         const nights = Math.ceil(
             (
                 new Date(trip.endDate) -
@@ -697,37 +685,28 @@ const regenerateDay = async (req, res) => {
             ) / (1000 * 60 * 60 * 24)
         );
 
-        if (!Number.isFinite(nights) || nights <= 0) {
-            return res.status(400).json({
-                message: "Invalid trip dates"
-            });
-        }
+        const hotelCost = hotel
+            ? nights * Number(hotel.price)
+            : 0;
 
-        const hotelCost = nights * Number(hotel.price);
+        const activityBudget = Number(trip.totalBudget) - hotelCost;
 
-        const activityBudget =
-            Number(trip.totalBudget) - hotelCost;
 
-        if (
-            !Number.isFinite(activityBudget) ||
-            activityBudget < 0
-        ) {
-            return res.status(400).json({
-                message: "Insufficient budget after hotel expenses"
-            });
-        }
+        // Account for activities on all other days.
 
-        // Calculate cost used by all other days.
         const otherDaysCost = itinerary.days.reduce(
             (total, day, currentIndex) => {
+
                 if (currentIndex === index) {
                     return total;
                 }
 
                 return total + Number(day.dailyCost || 0);
+
             },
             0
         );
+
 
         const dayBudget = activityBudget - otherDaysCost;
 
@@ -737,7 +716,9 @@ const regenerateDay = async (req, res) => {
             });
         }
 
-        // Generate a fresh hotel-aware plan.
+
+        // Generate a new plan.
+
         const generated = await generateItinerary(
             preference,
             availablePOIs,
@@ -748,103 +729,63 @@ const regenerateDay = async (req, res) => {
             allPOIs
         );
 
-        const activities = generated.map(item => {
-            const poi = allPOIs.find(
-                p => normalizeName(p.name) === normalizeName(item.poi)
-            );
 
-            if (!poi) {
-                return null;
-            }
+        const activities = convertGeneratedActivities(
+            generated,
+            availablePOIs
+        );
 
-            return {
-                poiId: poi._id,
-                startTime: item.startTime,
-                endTime: item.endTime,
-                travelTime: item.travelTime,
-                estimatedCost: Number(poi.entryCost || 0)
-            };
-        }).filter(Boolean);
 
         const dailyCost = activities.reduce(
-            (total, activity) =>
-                total + activity.estimatedCost,
+            (total, activity) => total + activity.estimatedCost,
             0
         );
 
-        if (dailyCost > dayBudget + 0.01) {
-            return res.status(400).json({
-                message: "Generated activities exceed the available budget"
-            });
-        }
 
         // Replace only the selected day.
+
         itinerary.days[index].activities = activities;
         itinerary.days[index].dailyCost = dailyCost;
 
-        // Recalculate total itinerary activity cost.
+
+        // Recalculate total itinerary cost.
+
         itinerary.totalCost = itinerary.days.reduce(
-            (total, day) =>
-                total + Number(day.dailyCost || 0),
+            (total, day) => total + day.dailyCost,
             0
         );
 
-        if (itinerary.totalCost > activityBudget + 0.01) {
-            return res.status(400).json({
-                message: "Regenerated itinerary exceeds the available activity budget"
-            });
-        }
 
-        // Refresh report using all itinerary days.
-        itinerary.mustVisitReport = buildMustVisitReport(
+        // Recalculate must-visit report.
+
+        itinerary.mustVisitReport = calculateMustVisitReport(
             preference,
             allPOIs,
-            itinerary,
-            itinerary.mustVisitReport
+            itinerary.days
         );
 
-        // Save only if nobody modified the itinerary meanwhile.
-        const updatedItinerary = await Itinerary.findOneAndUpdate(
-            {
-                _id: itinerary._id,
-                __v: originalVersion
-            },
-            {
-                $set: {
-                    days: itinerary.days,
-                    totalCost: itinerary.totalCost,
-                    mustVisitReport: itinerary.mustVisitReport
-                },
-                $inc: {
-                    __v: 1
-                }
-            },
-            {
-                new: true,
-                runValidators: true
-            }
-        );
 
-        if (!updatedItinerary) {
-            return res.status(409).json({
-                message: "Itinerary was modified by another request. Please refresh and try again."
-            });
-        }
+        await itinerary.save();
+
 
         return res.json({
             message: "Day regenerated successfully",
-            itinerary: updatedItinerary,
-            mustVisitReport: updatedItinerary.mustVisitReport
+            itinerary
         });
 
+
     } catch (err) {
+
         console.error("Regenerate Day Error:", err);
 
         return res.status(500).json({
             message: "Unable to regenerate day"
         });
+
     }
+
 };
+
 
 
 // =====================================================
@@ -878,11 +819,10 @@ const replanItinerary = async (req, res) => {
             });
         }
 
-        // Capture the current version for concurrency protection.
+        // Capture version for concurrency protection.
         const originalVersion = itinerary.__v;
 
-        // 3. Find active disruptions.
-        // Include old records without a status field.
+        // 3. Find active weather/traffic disruptions.
         const activeDisruptions = await Disruption.find({
             tripId: trip._id,
             type: { $in: ["weather", "traffic"] },
@@ -900,12 +840,14 @@ const replanItinerary = async (req, res) => {
             });
         }
 
-        // 4. Identify disruptions that actually affect scheduled activities.
+        // 4. Match disruptions with scheduled activities.
         const scheduledPOIIds = new Set();
 
         itinerary.days.forEach(day => {
             day.activities.forEach(activity => {
-                scheduledPOIIds.add(activity.poiId.toString());
+                if (activity.poiId) {
+                    scheduledPOIIds.add(activity.poiId.toString());
+                }
             });
         });
 
@@ -925,7 +867,7 @@ const replanItinerary = async (req, res) => {
             )
         );
 
-        // Find only days containing disrupted activities.
+        // Identify only the affected days.
         const affectedDayIndexes = [];
 
         itinerary.days.forEach((day, dayIndex) => {
@@ -938,7 +880,7 @@ const replanItinerary = async (req, res) => {
             }
         });
 
-        // 5. Load user preferences.
+        // 5. Fetch user preferences.
         const preference = await Preference.findOne({
             userId: req.user._id
         });
@@ -949,10 +891,8 @@ const replanItinerary = async (req, res) => {
             });
         }
 
-        // 6. Fetch destination-specific POIs.
-        const allPOIs = await getDestinationPOIs(
-            trip.destination
-        );
+        // 6. Fetch POIs belonging to this destination only.
+        const allPOIs = await getDestinationPOIs(trip.destination);
 
         if (allPOIs.length === 0) {
             return res.status(404).json({
@@ -973,37 +913,48 @@ const replanItinerary = async (req, res) => {
             }
         }
 
-        // 8. Calculate total activity budget.
+        // 8. Calculate available activity budget.
         const checkIn = new Date(trip.startDate);
         const checkOut = new Date(trip.endDate);
 
-        const nights = Math.ceil(
-            (checkOut - checkIn) / (1000 * 60 * 60 * 24)
-        );
-
-        if (!Number.isFinite(nights) || nights <= 0) {
+        if (
+            !Number.isFinite(checkIn.getTime()) ||
+            !Number.isFinite(checkOut.getTime()) ||
+            checkOut <= checkIn
+        ) {
             return res.status(400).json({
                 message: "Invalid trip dates"
             });
         }
 
-        const hotelCost = hotel
-            ? nights * Number(hotel.price)
-            : 0;
+        const nights = Math.ceil(
+            (checkOut - checkIn) / (1000 * 60 * 60 * 24)
+        );
 
-        const activityBudget =
-            Number(trip.totalBudget) - hotelCost;
+        const totalBudget = Number(trip.totalBudget);
+        const hotelPrice = hotel ? Number(hotel.price) : 0;
 
         if (
-            !Number.isFinite(activityBudget) ||
-            activityBudget < 0
+            !Number.isFinite(totalBudget) ||
+            totalBudget < 0 ||
+            !Number.isFinite(hotelPrice) ||
+            hotelPrice < 0
         ) {
+            return res.status(400).json({
+                message: "Invalid trip budget or hotel price"
+            });
+        }
+
+        const hotelCost = nights * hotelPrice;
+        const activityBudget = totalBudget - hotelCost;
+
+        if (activityBudget < 0) {
             return res.status(400).json({
                 message: "Insufficient budget after hotel expenses"
             });
         }
 
-        // 9. Preserve POIs scheduled on unaffected days.
+        // 9. Preserve activities on unaffected days.
         const usedPOIIds = new Set();
 
         itinerary.days.forEach((day, dayIndex) => {
@@ -1016,10 +967,10 @@ const replanItinerary = async (req, res) => {
             });
         });
 
-        // Disrupted POIs must not be scheduled again.
+        // Never schedule a disrupted POI again.
         disruptedPOIIds.forEach(id => usedPOIIds.add(id));
 
-        // Calculate budget already consumed by unaffected days.
+        // Calculate the cost of unaffected days.
         const unaffectedCost = itinerary.days.reduce(
             (total, day, dayIndex) => {
                 if (affectedDayIndexes.includes(dayIndex)) {
@@ -1043,10 +994,8 @@ const replanItinerary = async (req, res) => {
             });
         }
 
-
         // 10. Regenerate only affected days.
         const replannedDays = [];
-        const daysWithoutReplacement = [];
 
         for (
             let position = 0;
@@ -1058,7 +1007,6 @@ const replanItinerary = async (req, res) => {
             const remainingDays =
                 affectedDayIndexes.length - position;
 
-            // Divide remaining budget among affected days.
             const dayBudget = remainingBudget / remainingDays;
 
             const availablePOIs = allPOIs.filter(poi =>
@@ -1066,7 +1014,10 @@ const replanItinerary = async (req, res) => {
             );
 
             if (availablePOIs.length === 0) {
-                daysWithoutReplacement.push(dayIndex + 1);
+                itinerary.days[dayIndex].activities = [];
+                itinerary.days[dayIndex].dailyCost = 0;
+
+                replannedDays.push(dayIndex + 1);
                 continue;
             }
 
@@ -1080,51 +1031,28 @@ const replanItinerary = async (req, res) => {
                 allPOIs
             );
 
-            // No feasible replacement was found.
-            if (generated.length === 0) {
-                daysWithoutReplacement.push(dayIndex + 1);
-                continue;
-            }
-
-            // Convert generated activities into itinerary schema.
-            const activities = generated.map(item => {
-                const poi = allPOIs.find(
-                    p => normalizeName(p.name) === normalizeName(item.poi)
-                );
-
-                if (!poi) {
-                    throw new Error(
-                        `Generated POI could not be found: ${item.poi}`
-                    );
-                }
-
-                return {
-                    poiId: poi._id,
-                    startTime: item.startTime,
-                    endTime: item.endTime,
-                    travelTime: item.travelTime,
-                    estimatedCost: Number(poi.entryCost || 0)
-                };
-            });
+            const activities = convertGeneratedActivities(
+                generated,
+                availablePOIs
+            );
 
             const dailyCost = activities.reduce(
                 (total, activity) =>
-                    total + activity.estimatedCost,
+                    total + Number(activity.estimatedCost || 0),
                 0
             );
 
-            // Final daily budget validation.
             if (dailyCost > dayBudget + 0.01) {
                 throw new Error(
                     `Generated activities exceed the budget for day ${dayIndex + 1}`
                 );
             }
 
-            // Replace only the affected day.
+            // Replace only this affected day.
             itinerary.days[dayIndex].activities = activities;
             itinerary.days[dayIndex].dailyCost = dailyCost;
 
-            // Prevent duplicate POIs on subsequent days.
+            // Avoid duplicate POIs on subsequent affected days.
             activities.forEach(activity => {
                 usedPOIIds.add(activity.poiId.toString());
             });
@@ -1134,36 +1062,24 @@ const replanItinerary = async (req, res) => {
             replannedDays.push(dayIndex + 1);
         }
 
-        // Do not resolve disruptions if any affected day
-        // could not receive replacement activities.
-        if (daysWithoutReplacement.length > 0) {
-            return res.status(422).json({
-                success: false,
-                message: "Unable to find replacement activities for all affected days. Your existing itinerary has not been changed.",
-                daysWithoutReplacement
-            });
-        }
-
-
         // 11. Recalculate total activity cost.
         itinerary.totalCost = itinerary.days.reduce(
-            (total, day) => total + Number(day.dailyCost || 0),
+            (total, day) =>
+                total + Number(day.dailyCost || 0),
             0
         );
 
-        // Final trip-wide budget validation.
         if (itinerary.totalCost > activityBudget + 0.01) {
             return res.status(400).json({
                 message: "Re-planned itinerary exceeds the available activity budget"
             });
         }
 
-        // 12. Rebuild must-visit report across all days.
-        itinerary.mustVisitReport = buildMustVisitReport(
+        // 12. Recalculate the must-visit report.
+        itinerary.mustVisitReport = calculateMustVisitReport(
             preference,
             allPOIs,
-            itinerary,
-            itinerary.mustVisitReport
+            itinerary.days
         );
 
         // 13. Atomically save itinerary and resolve disruptions.
@@ -1172,7 +1088,6 @@ const replanItinerary = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Update only if the itinerary version is unchanged.
                 const itineraryUpdate = await Itinerary.updateOne(
                     {
                         _id: itinerary._id,
@@ -1188,7 +1103,10 @@ const replanItinerary = async (req, res) => {
                             __v: 1
                         }
                     },
-                    { session }
+                    {
+                        session,
+                        runValidators: true
+                    }
                 );
 
                 if (itineraryUpdate.matchedCount !== 1) {
@@ -1238,7 +1156,7 @@ const replanItinerary = async (req, res) => {
             await session.endSession();
         }
 
-        // 14. Fetch the committed itinerary.
+        // 14. Return the committed itinerary.
         const updatedItinerary = await Itinerary.findById(
             itinerary._id
         );
@@ -1268,7 +1186,13 @@ const replanItinerary = async (req, res) => {
 };
 
 
+
+// =====================================================
+// EXPORTS
+// =====================================================
+
 module.exports = {
+
     itineraryGenerator,
     getItinerary,
     deleteItinerary,
