@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 const Disruption = require("../models/disruption.js");
 const Trip = require("../models/trip.js");
@@ -5,6 +6,7 @@ const Preference = require("../models/preference.js");
 const POI = require("../models/poi.js");
 const Itinerary = require("../models/itinerary.js");
 const Listing = require("../models/listing.js");
+const getOrDiscoverDestinationPOIs = require("../utils/destinationPOIService.js");
 
 const generateItinerary = require("../utils/itineraryGenerator.js");
 
@@ -15,6 +17,26 @@ const generateItinerary = require("../utils/itineraryGenerator.js");
 
 const normalizeName = (name) => {
     return String(name || "").trim().toLowerCase();
+};
+
+
+// Shuffle POIs to generate alternative itinerary plans.
+const shufflePOIs = (pois) => {
+
+    const shuffled = [...pois];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] = [
+            shuffled[j],
+            shuffled[i]
+        ];
+
+    }
+
+    return shuffled;
 };
 
 
@@ -230,17 +252,11 @@ const itineraryGenerator = async (req, res) => {
         }
 
 
-        // Fetch destination-specific POIs.
+        // Fetch existing POIs or dynamically discover them.
 
-        const allPOIs = await getDestinationPOIs(
+        const allPOIs = await getOrDiscoverDestinationPOIs(
             trip.destination
         );
-
-        if (allPOIs.length === 0) {
-            return res.status(404).json({
-                message: "No points of interest found for this destination"
-            });
-        }
 
 
         let remainingPOIs = [...allPOIs];
@@ -353,6 +369,9 @@ const itineraryGenerator = async (req, res) => {
             itinerary.totalCost = totalCost;
             itinerary.mustVisitReport = mustVisitReport;
 
+            itinerary.isSaved = false;
+            itinerary.savedAt = null;
+
             await itinerary.save();
 
         } else {
@@ -436,6 +455,82 @@ const getItinerary = async (req, res) => {
     }
 
 };
+
+
+
+// =====================================================
+// SAVE ITINERARY
+// =====================================================
+
+const saveItinerary = async (req, res) => {
+
+    try {
+
+        const { tripId } = req.params;
+
+        // Validate trip ID.
+        if (!mongoose.isValidObjectId(tripId)) {
+            return res.status(400).json({
+                message: "Invalid trip ID"
+            });
+        }
+
+        // Verify trip ownership.
+        const trip = await Trip.findOne({
+            _id: tripId,
+            userId: req.user._id
+        });
+
+        if (!trip) {
+            return res.status(404).json({
+                message: "Trip not found"
+            });
+        }
+
+        // Find the existing itinerary.
+        const itinerary = await Itinerary.findOne({
+            tripId: trip._id
+        });
+
+        if (!itinerary) {
+            return res.status(404).json({
+                message: "Generate an itinerary before saving it"
+            });
+        }
+
+        // Avoid changing the original saved timestamp.
+        if (itinerary.isSaved) {
+            return res.json({
+                success: true,
+                message: "Itinerary is already saved",
+                itinerary
+            });
+        }
+
+        // Mark itinerary as saved.
+        itinerary.isSaved = true;
+        itinerary.savedAt = new Date();
+
+        await itinerary.save();
+
+        return res.json({
+            success: true,
+            message: "Itinerary saved successfully",
+            itinerary
+        });
+
+    } catch (err) {
+
+        console.error("Save Itinerary Error:", err);
+
+        return res.status(500).json({
+            message: "Unable to save itinerary"
+        });
+
+    }
+
+};
+
 
 
 // =====================================================
@@ -529,6 +624,8 @@ const deleteItinerary = async (req, res) => {
 
         }
 
+        itinerary.isSaved = false;
+        itinerary.savedAt = null;
 
         await itinerary.save();
 
@@ -636,21 +733,14 @@ const regenerateDay = async (req, res) => {
         }
 
 
-        // Fetch POIs for this destination only.
+        // Fetch existing POIs or dynamically discover them.
 
-        const allPOIs = await getDestinationPOIs(
+        const allPOIs = await getOrDiscoverDestinationPOIs(
             trip.destination
         );
 
-        if (allPOIs.length === 0) {
-            return res.status(404).json({
-                message: "No points of interest found for this destination"
-            });
-        }
-
 
         // Collect POIs used on other days.
-        // The selected day's existing POIs remain eligible.
 
         const usedPOIIds = new Set();
 
@@ -671,9 +761,61 @@ const regenerateDay = async (req, res) => {
         });
 
 
-        const availablePOIs = allPOIs.filter(
-            poi => !usedPOIIds.has(poi._id.toString())
+        // Collect POIs already used on the selected day.
+
+        const currentDayPOIIds = new Set();
+
+        itinerary.days[index].activities.forEach(activity => {
+
+            if (activity.poiId) {
+                currentDayPOIIds.add(activity.poiId.toString());
+            }
+
+        });
+
+
+        // Keep requested must-visit places eligible.
+
+        const mustVisitNames = new Set(
+            (preference.mustVisitPlaces || [])
+                .map(normalizeName)
+                .filter(Boolean)
         );
+
+
+        // Exclude activities from the selected day,
+        // except requested must-visit places.
+
+        const availablePOIs = allPOIs.filter(poi => {
+
+            const poiId = poi._id.toString();
+
+            const isUsedOnOtherDay = usedPOIIds.has(poiId);
+
+            const isUsedOnCurrentDay = currentDayPOIIds.has(poiId);
+
+            const isMustVisit = mustVisitNames.has(
+                normalizeName(poi.name)
+            );
+
+            return (
+                !isUsedOnOtherDay &&
+                (!isUsedOnCurrentDay || isMustVisit)
+            );
+
+        });
+
+
+        if (availablePOIs.length === 0) {
+            return res.status(400).json({
+                message: "No alternative attractions are available for this day"
+            });
+        }
+
+
+        // Shuffle the available POIs to create an alternative plan.
+
+        const shuffledPOIs = shufflePOIs(availablePOIs);
 
 
         // Calculate available activity budget.
@@ -690,6 +832,13 @@ const regenerateDay = async (req, res) => {
             : 0;
 
         const activityBudget = Number(trip.totalBudget) - hotelCost;
+
+
+        if (!Number.isFinite(activityBudget) || activityBudget < 0) {
+            return res.status(400).json({
+                message: "Invalid or insufficient activity budget"
+            });
+        }
 
 
         // Account for activities on all other days.
@@ -721,7 +870,7 @@ const regenerateDay = async (req, res) => {
 
         const generated = await generateItinerary(
             preference,
-            availablePOIs,
+            shuffledPOIs,
             hotel,
             10 * 60,
             20 * 60,
@@ -732,7 +881,7 @@ const regenerateDay = async (req, res) => {
 
         const activities = convertGeneratedActivities(
             generated,
-            availablePOIs
+            shuffledPOIs
         );
 
 
@@ -763,6 +912,9 @@ const regenerateDay = async (req, res) => {
             allPOIs,
             itinerary.days
         );
+
+        itinerary.isSaved = false;
+        itinerary.savedAt = null;
 
 
         await itinerary.save();
@@ -892,13 +1044,9 @@ const replanItinerary = async (req, res) => {
         }
 
         // 6. Fetch POIs belonging to this destination only.
-        const allPOIs = await getDestinationPOIs(trip.destination);
-
-        if (allPOIs.length === 0) {
-            return res.status(404).json({
-                message: `No attractions are available for ${trip.destination}`
-            });
-        }
+        const allPOIs = await getOrDiscoverDestinationPOIs(
+            trip.destination
+        );
 
         // 7. Load selected hotel if one exists.
         let hotel = null;
@@ -1097,7 +1245,9 @@ const replanItinerary = async (req, res) => {
                         $set: {
                             days: itinerary.days,
                             totalCost: itinerary.totalCost,
-                            mustVisitReport: itinerary.mustVisitReport
+                            mustVisitReport: itinerary.mustVisitReport,
+                             isSaved: false,
+                            savedAt: null
                         },
                         $inc: {
                             __v: 1
@@ -1195,6 +1345,7 @@ module.exports = {
 
     itineraryGenerator,
     getItinerary,
+    saveItinerary,
     deleteItinerary,
     regenerateDay,
     replanItinerary

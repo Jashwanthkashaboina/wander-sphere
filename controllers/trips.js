@@ -1,3 +1,4 @@
+
 const Trip = require("../models/trip.js");
 const Listing = require("../models/listing.js");
 const calculateHotelScore = require("../utils/hotelScorer.js");
@@ -8,11 +9,12 @@ const generateItinerary = require("../utils/itineraryGenerator.js");
 const getWeather = require("../utils/getWeather.js");
 const detectWeatherDisruption = require("../utils/weatherDisruptionDetector.js");
 const Disruption = require("../models/disruption.js");
-const mongoose = require('mongoose');
+const resolveIndianDestination = require("../utils/destinationService.js");
+const getOrDiscoverDestinationPOIs = require("../utils/destinationPOIService.js");
+const mongoose = require("mongoose");
 
 // Fetch POIs belonging only to the requested destination.
 const getDestinationPOIs = async (destination) => {
-
     const normalizedDestination = String(destination || "").trim();
 
     if (!normalizedDestination) {
@@ -42,7 +44,6 @@ const HOTEL_SEARCH_RADIUS_KM = 30;
 
 // Calculate distance using Haversine formula.
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
-
     const earthRadius = 6371;
 
     const toRadians = (degree) => {
@@ -70,13 +71,10 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
 
 // Get valid POI coordinates from itinerary.
 const getItineraryCoordinates = (itinerary) => {
-
     const coordinates = [];
 
     for (const day of itinerary.days) {
-
         for (const activity of day.activities) {
-
             const poi = activity.poiId;
 
             if (!poi || !poi.location) {
@@ -110,7 +108,6 @@ const getItineraryCoordinates = (itinerary) => {
 
 // Find hotels near itinerary POIs.
 const findNearbyHotels = async (itinerary) => {
-
     const poiCoordinates =
         getItineraryCoordinates(itinerary);
 
@@ -127,7 +124,6 @@ const findNearbyHotels = async (itinerary) => {
     const nearbyHotels = [];
 
     for (const hotel of allHotels) {
-
         if (
             !hotel.geometry ||
             !Array.isArray(hotel.geometry.coordinates) ||
@@ -159,7 +155,6 @@ const findNearbyHotels = async (itinerary) => {
         let minimumDistance = Infinity;
 
         for (const poi of poiCoordinates) {
-
             const distance = calculateDistance(
                 latitude,
                 longitude,
@@ -174,7 +169,6 @@ const findNearbyHotels = async (itinerary) => {
         }
 
         if (minimumDistance <= HOTEL_SEARCH_RADIUS_KM) {
-
             nearbyHotels.push({
                 hotel,
                 distanceFromNearestPOI: Number(
@@ -193,9 +187,7 @@ const findNearbyHotels = async (itinerary) => {
 // =========================
 
 module.exports.createTrip = async (req, res) => {
-
     try {
-
         const {
             destination,
             startDate,
@@ -205,41 +197,51 @@ module.exports.createTrip = async (req, res) => {
             hotelId
         } = req.body;
 
+        // Validate and normalize destination.
+        let normalizedDestination;
+
+        try {
+            normalizedDestination =
+                await resolveIndianDestination(destination);
+
+        } catch (error) {
+            console.error("Destination Validation Error:", error.message);
+
+            return res.status(503).json({
+                message: "Unable to verify the destination. Please try again."
+            });
+        }
+
+        if (!normalizedDestination) {
+            return res.status(400).json({
+                message: "Please enter a valid Indian city or destination."
+            });
+        }
+
         const trip = new Trip({
-
             userId: req.user._id,
-
-            destination,
-
+            destination: normalizedDestination,
             startDate,
-
             endDate,
-
             travellers,
-
             totalBudget,
-
             hotelId: hotelId || null
-
         });
 
         await trip.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Trip created successfully",
             trip
         });
 
     } catch (err) {
-
         console.error("Trip Creation Error:", err);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Unable to create trip"
         });
-
     }
-
 };
 
 
@@ -248,30 +250,77 @@ module.exports.createTrip = async (req, res) => {
 // =========================
 
 module.exports.getTrip = async (req, res) => {
-
     try {
-
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
         }).populate("hotelId");
 
         if (!trip) {
-
             return res.status(404).json({
                 message: "Trip not found"
             });
-
         }
 
         res.json(trip);
 
     } catch (err) {
-
         console.error(err);
 
         res.status(500).json({
             message: "Unable to fetch trip"
+        });
+    }
+};
+
+
+
+// =========================
+// Get User's Saved Trips
+// =========================
+
+module.exports.getSavedTrips = async (req, res) => {
+
+    try {
+
+        const savedItineraries = await Itinerary
+            .find({
+                isSaved: true
+            })
+            .sort({
+                savedAt: -1
+            })
+            .populate({
+                path: "tripId",
+                match: {
+                    userId: req.user._id
+                },
+                populate: {
+                    path: "hotelId"
+                }
+            })
+            .populate("days.activities.poiId");
+
+        // Exclude itineraries belonging to other users.
+        const trips = savedItineraries
+            .filter(itinerary => itinerary.tripId)
+            .map(itinerary => ({
+                trip: itinerary.tripId,
+                itinerary
+            }));
+
+        return res.json({
+            success: true,
+            count: trips.length,
+            trips
+        });
+
+    } catch (err) {
+
+        console.error("Saved Trips Fetch Error:", err);
+
+        return res.status(500).json({
+            message: "Unable to fetch saved trips"
         });
 
     }
@@ -279,25 +328,22 @@ module.exports.getTrip = async (req, res) => {
 };
 
 
+
 // =========================
 // Get Nearby Hotels
 // =========================
 
 module.exports.getHotels = async (req, res) => {
-
     try {
-
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
         });
 
         if (!trip) {
-
             return res.status(404).json({
                 message: "Trip not found"
             });
-
         }
 
         const itinerary = await Itinerary
@@ -307,11 +353,9 @@ module.exports.getHotels = async (req, res) => {
             .populate("days.activities.poiId");
 
         if (!itinerary) {
-
             return res.status(404).json({
                 message: "Itinerary not found"
             });
-
         }
 
         const nearbyHotels =
@@ -329,15 +373,12 @@ module.exports.getHotels = async (req, res) => {
         });
 
     } catch (err) {
-
         console.error("Hotel Fetch Error:", err);
 
         res.status(500).json({
             message: "Unable to fetch hotels"
         });
-
     }
-
 };
 
 
@@ -346,20 +387,16 @@ module.exports.getHotels = async (req, res) => {
 // =========================
 
 module.exports.getHotelRecomendation = async (req, res) => {
-
     try {
-
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
         });
 
         if (!trip) {
-
             return res.status(404).json({
                 message: "Trip not found"
             });
-
         }
 
         const itinerary = await Itinerary
@@ -369,11 +406,9 @@ module.exports.getHotelRecomendation = async (req, res) => {
             .populate("days.activities.poiId");
 
         if (!itinerary) {
-
             return res.status(404).json({
                 message: "Itinerary not found"
             });
-
         }
 
         const nearbyHotels =
@@ -382,7 +417,6 @@ module.exports.getHotelRecomendation = async (req, res) => {
         const recommendations = [];
 
         for (const item of nearbyHotels) {
-
             const hotel = item.hotel;
 
             const result = await calculateHotelScore(
@@ -396,19 +430,13 @@ module.exports.getHotelRecomendation = async (req, res) => {
             }
 
             recommendations.push({
-
                 hotel,
-
                 score: result.score,
-
                 averageTravelTime:
                     result.averageTravelTime,
-
                 distanceFromNearestPOI:
                     item.distanceFromNearestPOI
-
             });
-
         }
 
         recommendations.sort(
@@ -421,7 +449,6 @@ module.exports.getHotelRecomendation = async (req, res) => {
         });
 
     } catch (err) {
-
         console.error(
             "Hotel Recommendation Error:",
             err
@@ -430,9 +457,7 @@ module.exports.getHotelRecomendation = async (req, res) => {
         res.status(500).json({
             message: "Unable to generate hotel recommendations"
         });
-
     }
-
 };
 
 
@@ -440,12 +465,8 @@ module.exports.getHotelRecomendation = async (req, res) => {
 // Select / Remove Hotel
 // =========================
 
-
-
 module.exports.selectHotel = async (req, res) => {
-
     try {
-
         const trip = await Trip.findOne({
             _id: req.params.tripId,
             userId: req.user._id
@@ -461,7 +482,6 @@ module.exports.selectHotel = async (req, res) => {
         let hotel = null;
 
         if (req.body.hotelId) {
-
             if (!mongoose.isValidObjectId(req.body.hotelId)) {
                 return res.status(400).json({
                     message: "Invalid hotel ID"
@@ -546,16 +566,10 @@ module.exports.selectHotel = async (req, res) => {
             });
         }
 
-        // Fetch only destination-specific POIs.
-        const allPOIs = await getDestinationPOIs(
+        // Fetch existing POIs or dynamically discover them.
+        const allPOIs = await getOrDiscoverDestinationPOIs(
             trip.destination
         );
-
-        if (allPOIs.length === 0) {
-            return res.status(404).json({
-                message: `No attractions are currently available for ${trip.destination}`
-            });
-        }
 
         let remainingPOIs = [...allPOIs];
         let dailyRemainingBudget = activityBudget;
@@ -577,7 +591,6 @@ module.exports.selectHotel = async (req, res) => {
 
         // Generate itinerary for every trip day.
         for (let dayIndex = 0; dayIndex < nights; dayIndex++) {
-
             const generated = await generateItinerary(
                 preference,
                 [...remainingPOIs],
@@ -589,7 +602,6 @@ module.exports.selectHotel = async (req, res) => {
             );
 
             const activities = generated.map(item => {
-
                 const poi = poiByName.get(item.poi);
 
                 if (!poi) {
@@ -687,9 +699,7 @@ module.exports.selectHotel = async (req, res) => {
         const session = await mongoose.startSession();
 
         try {
-
             await session.withTransaction(async () => {
-
                 const updatedTrip = await Trip.updateOne(
                     {
                         _id: trip._id,
@@ -718,7 +728,9 @@ module.exports.selectHotel = async (req, res) => {
                         $set: {
                             days: newDays,
                             totalCost: totalActivityCost,
-                            mustVisitReport
+                            mustVisitReport,
+                            isSaved: false,
+                            savedAt: null
                         },
                         $inc: {
                             __v: 1
@@ -731,7 +743,6 @@ module.exports.selectHotel = async (req, res) => {
                 );
 
                 if (updatedItinerary.matchedCount !== 1) {
-
                     const error = new Error(
                         "Itinerary was modified by another request. Please refresh and try again."
                     );
@@ -740,7 +751,6 @@ module.exports.selectHotel = async (req, res) => {
 
                     throw error;
                 }
-
             });
 
         } finally {
@@ -763,7 +773,6 @@ module.exports.selectHotel = async (req, res) => {
         });
 
     } catch (err) {
-
         console.error("Select Hotel Error:", err);
 
         return res.status(err.statusCode || 500).json({
@@ -771,21 +780,13 @@ module.exports.selectHotel = async (req, res) => {
                 ? err.message
                 : "Unable to update hotel and re-optimize itinerary"
         });
-
     }
-
 };
-
-
-
-
 
 
 // =========================
 // Check Weather Disruption
 // =========================
-
-
 
 module.exports.checkWeatherDisruption = async (req, res) => {
     try {
@@ -824,7 +825,7 @@ module.exports.checkWeatherDisruption = async (req, res) => {
                 if (!poi || !poi.location) {
                     continue;
                 }
-                
+
                 let failureStage = "weather_fetch";
 
                 try {
@@ -866,6 +867,7 @@ module.exports.checkWeatherDisruption = async (req, res) => {
 
                     // Find or create an active weather disruption.
                     let disruption;
+
                     try {
                         disruption = await Disruption.findOneAndUpdate(
                             {
@@ -892,6 +894,7 @@ module.exports.checkWeatherDisruption = async (req, res) => {
                                 runValidators: true
                             }
                         );
+
                     } catch (error) {
                         if (error.code !== 11000) {
                             throw error;
@@ -943,10 +946,10 @@ module.exports.checkWeatherDisruption = async (req, res) => {
             affectedActivities,
             failedActivities,
             message: requiresReplanning
-                        ? "Weather disruptions affect your itinerary."
-                        : failedActivities.length > 0
-                            ? "Some activities could not be checked or processed."
-                            : "No weather disruption detected."
+                ? "Weather disruptions affect your itinerary."
+                : failedActivities.length > 0
+                    ? "Some activities could not be checked or processed."
+                    : "No weather disruption detected."
         });
 
     } catch (err) {
@@ -957,4 +960,3 @@ module.exports.checkWeatherDisruption = async (req, res) => {
         });
     }
 };
-

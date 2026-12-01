@@ -1,188 +1,215 @@
+
 <style>
-  /* ---- Airbnb Search Bar ---- */
-  .airbnb-search-container {
-    flex-grow: 1;
-    display: flex;
-    justify-content: center;
-  }
-
-  .airbnb-search-box {
-    display: flex;
-    align-items: center;
-    border: 1px solid #ddd;
-    border-radius: 50px;
-    padding: 0.5rem 0.7rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    background: white;
-    gap: 0.7rem;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-
-  .airbnb-item {
-    padding: 0 0.7rem;
-    font-weight: 600;
-  }
-
-  .airbnb-item.light {
-    font-weight: 400;
-    color: #555;
-  }
-
-  .divider {
-    height: 20px;
-    width: 1px;
-    background-color: #ddd;
-  }
-
-  .airbnb-search-btn {
-    background-color: #ff385c;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  /* MOBILE SEARCH BAR */
-  .mobile-search-bar {
-    display: none;
-  }
-
-  @media(max-width: 768px) {
+    /* ---- Airbnb Search Bar ---- */
     .airbnb-search-container {
-      display: none !important;
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
     }
 
-    .navbar-collapse {
-      background: white;
-      padding: 1rem;
-      border-radius: 10px;
-      margin-top: 1rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    .airbnb-search-box {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ddd;
+        border-radius: 50px;
+        padding: 0.5rem 0.7rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        background: white;
+        gap: 0.7rem;
+        font-size: 0.9rem;
+        cursor: pointer;
     }
 
-    .navbar-nav {
-      flex-direction: column !important;
-      gap: 0.75rem;
+    .airbnb-item {
+        padding: 0 0.7rem;
+        font-weight: 600;
+    }
+
+    .airbnb-item.light {
+        font-weight: 400;
+        color: #555;
+    }
+
+    .divider {
+        height: 20px;
+        width: 1px;
+        background-color: #ddd;
+    }
+
+    .airbnb-search-btn {
+        background-color: #ff385c;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 
     .mobile-search-bar {
-      display: block;
-      margin-bottom: 1rem;
+        display: none;
     }
-  }
+
+    /* Navigation links */
+    .navbar-user-links {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+    }
+
+    @media(max-width: 768px) {
+        .airbnb-search-container {
+            display: none !important;
+        }
+
+        .navbar-collapse {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .navbar-nav {
+            flex-direction: column !important;
+            gap: 0.75rem;
+        }
+
+        .navbar-user-links {
+            align-items: flex-start;
+            white-space: normal;
+        }
+
+        .mobile-search-bar {
+            display: block;
+            margin-bottom: 1rem;
+        }
+    }
 </style>
 
 <!-- === NAVBAR === -->
 <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm sticky-top py-3">
-  <div class="container-fluid">
+    <div class="container-fluid">
 
-    <!-- Logo -->
-    <a class="navbar-brand" href="/listings">
-      <i class="fa-solid fa-compass"></i>
-      <span class="ms-1 fw-bold">WanderSphere</span>
-    </a>
+        <!-- Logo -->
+        <a class="navbar-brand" href="/listings">
+            <i class="fa-solid fa-compass"></i>
+            <span class="ms-1 fw-bold">WanderSphere</span>
+        </a>
 
-    <!-- Toggler -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
-            data-bs-target="#navbarNavAltMarkup">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+        <!-- Toggler -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNavAltMarkup">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
 
-      <% if (!hideSearchBar) { %>
+            <% if (!hideSearchBar) { %>
 
-      <!-- DESKTOP SEARCH BAR (CLICK TO OPEN MODAL) -->
-      <div class="airbnb-search-container d-none d-md-flex">
-        <div class="airbnb-search-box" data-bs-toggle="modal" data-bs-target="#searchModal">
-          <div class="airbnb-item">Anywhere</div>
-          <div class="divider"></div>
+                <!-- DESKTOP SEARCH BAR -->
+                <div class="airbnb-search-container d-none d-md-flex">
+                    <div class="airbnb-search-box" data-bs-toggle="modal" data-bs-target="#searchModal">
+                        <div class="airbnb-item">Anywhere</div>
+                        <div class="divider"></div>
 
-          <div class="airbnb-item">Any week</div>
-          <div class="divider"></div>
+                        <div class="airbnb-item">Any week</div>
+                        <div class="divider"></div>
 
-          <div class="airbnb-item light">Add guests</div>
+                        <div class="airbnb-item light">Add guests</div>
 
-          <button class="airbnb-search-btn">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </button>
+                        <button class="airbnb-search-btn" type="button">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MOBILE SEARCH BAR -->
+                <form class="mobile-search-bar d-md-none">
+                    <input class="form-control rounded-pill py-2" type="search"
+                           placeholder="Search destinations..."
+                           data-bs-toggle="modal" data-bs-target="#searchModal">
+                </form>
+
+            <% } %>
+
+            <!-- RIGHT SIDE NAV -->
+            <div class="navbar-nav navbar-user-links ms-md-auto">
+
+                <% if (currUser) { %>
+
+                    <a class="nav-link fw-bold" href="/your-trips">
+                        Your Trips
+                    </a>
+
+                <% } %>
+
+                <a class="nav-link" href="/listings/new">
+                    Airbnb your home
+                </a>
+
+                <% if (!currUser) { %>
+
+                    <a class="nav-link fw-bold" href="/signup">Sign Up</a>
+                    <a class="nav-link fw-bold" href="/login">Log In</a>
+
+                <% } %>
+
+                <% if (currUser) { %>
+
+                    <a class="nav-link fw-bold" href="/profile">Profile</a>
+                    <a class="nav-link fw-bold" href="/logout">Log Out</a>
+
+                <% } %>
+
+            </div>
+
         </div>
-      </div>
-
-      <!-- MOBILE SEARCH BAR -->
-      <form class="mobile-search-bar d-md-none">
-        <input class="form-control rounded-pill py-2" type="search" placeholder="Search destinations..."
-               data-bs-toggle="modal" data-bs-target="#searchModal">
-      </form>
-
-      <% } %>
-
-      <!-- RIGHT SIDE NAV -->
-      <div class="navbar-nav ms-md-auto">
-
-        <a class="nav-link" href="/listings/new">Airbnb your home</a>
-
-        <% if (!currUser) { %>
-          <a class="nav-link fw-bold" href="/signup">Sign Up</a>
-          <a class="nav-link fw-bold" href="/login">Log In</a>
-        <% } %>
-
-        
-        <% if (currUser) { %>
-          <a class="nav-link fw-bold" href="/profile"> Profile </a>
-          <a class="nav-link fw-bold" href="/logout"> Log Out </a>
-        <% } %>
-
-      </div>
-
     </div>
-  </div>
 </nav>
 
 <!-- ==== SEARCH MODAL ==== -->
 <div class="modal fade" id="searchModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content p-3">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3">
 
-      <h5 class="fw-bold mb-3">Search Listings</h5>
+            <h5 class="fw-bold mb-3">Search Listings</h5>
 
-      <!-- WHERE -->
-      <label class="fw-semibold">Where</label>
-      <input type="text" class="form-control mb-3" placeholder="Search destination...">
+            <!-- WHERE -->
+            <label class="fw-semibold">Where</label>
+            <input type="text" class="form-control mb-3" placeholder="Search destination...">
 
-      <!-- DATES -->
-      <label class="fw-semibold">Dates</label>
-      <div class="d-flex gap-2 mb-3">
-        <input type="date" class="form-control">
-        <input type="date" class="form-control">
-      </div>
+            <!-- DATES -->
+            <label class="fw-semibold">Dates</label>
+            <div class="d-flex gap-2 mb-3">
+                <input type="date" class="form-control">
+                <input type="date" class="form-control">
+            </div>
 
-      <!-- GUESTS -->
-      <label class="fw-semibold">Guests</label>
-      <div class="d-flex align-items-center justify-content-between border rounded p-2 mb-3">
-        <span>Guests</span>
+            <!-- GUESTS -->
+            <label class="fw-semibold">Guests</label>
+            <div class="d-flex align-items-center justify-content-between border rounded p-2 mb-3">
+                <span>Guests</span>
 
-        <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-outline-secondary btn-sm guest-minus">-</button>
-          <span class="guest-count fw-bold">1</span>
-          <button class="btn btn-outline-secondary btn-sm guest-plus">+</button>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-secondary btn-sm guest-minus" type="button">-</button>
+                    <span class="guest-count fw-bold">1</span>
+                    <button class="btn btn-outline-secondary btn-sm guest-plus" type="button">+</button>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <button class="btn w-100 text-white" style="background:#ff385c;" type="button">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>
+                Search
+            </button>
+
         </div>
-      </div>
-
-      <!-- SUBMIT -->
-      <button class="btn w-100 text-white" style="background:#ff385c;">
-        <i class="fa-solid fa-magnifying-glass me-1"></i>
-        Search
-      </button>
-
     </div>
-  </div>
 </div>
 
-<!-- ====JS FOR GUEST COUNTER ==== -->
-<script  src="js/navbarGuestCounter.js"></script>
+<!-- ==== JS FOR GUEST COUNTER ==== -->
+<script src="/js/navbarGuestCounter.js"></script>

@@ -168,11 +168,18 @@ app.use("/api/trips", disruptionRouter);
 
 
 //==== ROUTES ==== //
+
+// Your Trips page
+app.get("/your-trips", isLoggedIn, (req, res) => {
+    res.render("trips/index");
+});
+
+// New Trip page
 app.get("/trips/new", isLoggedIn, (req, res) => {
     res.render("trips/new");
 });
 
-
+// Individual Trip page
 app.get("/trips/:tripId", isLoggedIn, (req, res) => {
     res.render("trips/show", {
         tripId: req.params.tripId

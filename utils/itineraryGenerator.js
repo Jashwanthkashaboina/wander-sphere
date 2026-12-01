@@ -175,10 +175,11 @@ const generateItinerary = async (
             }
         }
 
-        const poiStartTime = currentTime;
+        // Activity starts only after reaching the POI.
+        const poiStartTime = currentTime + travelTime;
 
-        const poiEndTime =
-            currentTime + travelTime + visitDuration;
+        // Activity duration is calculated separately from travel time.
+        const poiEndTime = poiStartTime + visitDuration;
 
         // Check available time.
         if (poiEndTime > endTime) {

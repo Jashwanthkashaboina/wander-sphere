@@ -64,6 +64,17 @@ const poiSchema = new Schema({
         type: Number,
         default: 0,
         min: 0
+    },
+    source: {
+        type: String,
+        enum: ["manual", "opentripmap"],
+        default: "manual"
+    },
+
+    externalId: {
+        type: String,
+        sparse: true,
+        unique: true
     }
 
 }, { timestamps: true });

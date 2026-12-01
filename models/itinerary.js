@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
@@ -129,6 +128,18 @@ const itinerarySchema = new Schema({
             default: []
         }
 
+    },
+
+    // Whether the user has explicitly saved the itinerary.
+    isSaved: {
+        type: Boolean,
+        default: false
+    },
+
+    // When the user last saved the itinerary.
+    savedAt: {
+        type: Date,
+        default: null
     }
 
 }, { timestamps: true });

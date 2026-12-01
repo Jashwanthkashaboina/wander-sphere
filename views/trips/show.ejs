@@ -906,6 +906,13 @@ async function loadItinerary() {
         });
 
 
+        // =====================================================
+        // SAVE ITINERARY SECTION
+        // =====================================================
+
+        renderSaveItinerary(itinerary);
+
+
     } catch (error) {
 
         console.error("Itinerary Loading Error:", error);
@@ -914,6 +921,169 @@ async function loadItinerary() {
             "itineraryContainer",
             error.message || "Unable to load your trip."
         );
+
+    }
+
+}
+
+
+// =====================================================
+// RENDER SAVE ITINERARY SECTION
+// =====================================================
+
+function renderSaveItinerary(itinerary) {
+
+    const container = document.getElementById("itineraryContainer");
+
+    if (!container) return;
+
+    if (itinerary.isSaved) {
+
+        container.innerHTML += `
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+
+                        <h4 class="fw-bold mb-1 text-success">
+
+                            <i class="fa-solid fa-circle-check me-2"></i>
+
+                            Itinerary Saved
+
+                        </h4>
+
+                        <p class="text-muted mb-0">
+
+                            Saved on ${formatDate(itinerary.savedAt)}
+
+                        </p>
+
+                    </div>
+
+                    <button type="button" class="btn btn-success" disabled>
+
+                        <i class="fa-solid fa-check me-2"></i>
+
+                        Saved
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML += `
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+
+                    <h4 class="fw-bold mb-1">
+
+                        Finalize Your Itinerary
+
+                    </h4>
+
+                    <p class="text-muted mb-0">
+
+                        Happy with your travel plan? Save it to Your Trips.
+
+                    </p>
+
+                </div>
+
+                <button
+                    id="saveItineraryButton"
+                    type="button"
+                    class="btn btn-primary px-4"
+                    onclick="saveItinerary(this)"
+                >
+
+                    <i class="fa-solid fa-bookmark me-2"></i>
+
+                    Save Itinerary
+
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+// =====================================================
+// SAVE ITINERARY
+// =====================================================
+
+async function saveItinerary(button) {
+
+    const finishAction = startTripAction(
+        button,
+        "Saving Itinerary..."
+    );
+
+    if (!finishAction) return;
+
+    try {
+
+        const response = await fetch(
+            `/api/trips/${tripId}/itinerary/save`,
+            {
+                method: "PUT"
+            }
+        );
+
+        let result = {};
+
+        try {
+            result = await response.json();
+        } catch (error) {
+            throw new Error("Invalid server response. Please try again.");
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message || "Unable to save itinerary."
+            );
+
+        }
+
+        showActionMessage(
+            "success",
+            result.message || "Your itinerary has been saved successfully!"
+        );
+
+        // Reload from the server so the saved state and timestamp are authoritative.
+        await loadItinerary();
+
+    } catch (error) {
+
+        console.error("Save Itinerary Error:", error);
+
+        showActionMessage(
+            "danger",
+            error.message || "Unable to save itinerary."
+        );
+
+    } finally {
+
+        finishAction();
 
     }
 
