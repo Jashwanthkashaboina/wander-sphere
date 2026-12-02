@@ -1,9 +1,7 @@
 
 const POI = require("../models/poi.js");
 
-// Store normalized POIs without overwriting existing records.
 const storeDiscoveredPOIs = async (normalizedPOIs) => {
-
     if (!Array.isArray(normalizedPOIs) || normalizedPOIs.length === 0) {
         return {
             insertedCount: 0,
@@ -12,7 +10,6 @@ const storeDiscoveredPOIs = async (normalizedPOIs) => {
     }
 
     const validPOIs = normalizedPOIs.filter(poi => {
-
         return (
             poi &&
             typeof poi.name === "string" &&
@@ -25,19 +22,17 @@ const storeDiscoveredPOIs = async (normalizedPOIs) => {
             poi.location &&
             Number.isFinite(poi.location.latitude) &&
             Number.isFinite(poi.location.longitude) &&
+            poi.location.latitude >= -90 &&
+            poi.location.latitude <= 90 &&
+            poi.location.longitude >= -180 &&
+            poi.location.longitude <= 180 &&
+            Number.isFinite(poi.visitDuration) &&
             poi.visitDuration > 0 &&
+            Number.isFinite(poi.entryCost) &&
             poi.entryCost >= 0
         );
     });
 
-    if (validPOIs.length === 0) {
-        return {
-            insertedCount: 0,
-            skippedCount: normalizedPOIs.length
-        };
-    }
-
-    // Remove duplicate external IDs within the same API response.
     const uniquePOIs = new Map();
 
     for (const poi of validPOIs) {
@@ -47,31 +42,35 @@ const storeDiscoveredPOIs = async (normalizedPOIs) => {
     const operations = [];
 
     for (const poi of uniquePOIs.values()) {
-
         operations.push({
             updateOne: {
                 filter: {
-                    externalId: poi.externalId,
-                    source: "opentripmap"
+                    externalId: poi.externalId
                 },
-
                 update: {
                     $setOnInsert: poi
                 },
-
                 upsert: true
             }
         });
+    }
+
+    if (operations.length === 0) {
+        return {
+            insertedCount: 0,
+            skippedCount: normalizedPOIs.length
+        };
     }
 
     const result = await POI.bulkWrite(operations, {
         ordered: false
     });
 
+    const insertedCount = result.upsertedCount || 0;
+
     return {
-        insertedCount: result.upsertedCount || 0,
-        skippedCount:
-            normalizedPOIs.length - (result.upsertedCount || 0)
+        insertedCount,
+        skippedCount: normalizedPOIs.length - insertedCount
     };
 };
 

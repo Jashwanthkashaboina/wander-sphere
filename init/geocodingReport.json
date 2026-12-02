@@ -1,0 +1,2458 @@
+[
+  {
+    "title": "Delhi Paharganj Budget Stay",
+    "query": "Paharganj, Delhi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Pahar Ganj, New Delhi, Central Delhi, Delhi, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.986667,
+    "coordinates": [
+      77.21329,
+      28.640789
+    ]
+  },
+  {
+    "title": "Delhi Chandni Chowk Budget Stay",
+    "query": "Chandni Chowk, Delhi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Chandni Chowk, New Delhi, 110006, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.235756,
+      28.656093
+    ]
+  },
+  {
+    "title": "Delhi Connaught Place Comfort Stay",
+    "query": "Connaught Place, Delhi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Connaught Place, New Delhi, 110001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.983704,
+    "coordinates": [
+      77.227401,
+      28.628211
+    ]
+  },
+  {
+    "title": "Delhi Saket Comfort Stay",
+    "query": "Saket, Delhi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Saket, New Delhi, South Delhi, Delhi, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.21651,
+      28.523186
+    ]
+  },
+  {
+    "title": "Delhi Chanakyapuri Premium Stay",
+    "query": "Chanakyapuri, Delhi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Chanakyapuri, New Delhi, New Delhi, Delhi, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.18873,
+      28.593672
+    ]
+  },
+  {
+    "title": "Agra Taj Ganj Budget Stay",
+    "query": "Taj Ganj, Agra, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Taj Ganj Agra, Agra, 282001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.975556,
+    "coordinates": [
+      78.05649,
+      27.160969
+    ]
+  },
+  {
+    "title": "Agra Rakabganj Budget Stay",
+    "query": "Rakabganj, Agra, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Rakabganj, Agra, Agra, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      78.00501,
+      27.175821
+    ]
+  },
+  {
+    "title": "Agra Fatehabad Road Comfort Stay",
+    "query": "Fatehabad Road, Agra, India",
+    "status": "SUCCESS",
+    "matchedPlace": "100-Feet Road, Agra, 282006, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      78.053943,
+      27.15652
+    ]
+  },
+  {
+    "title": "Agra Civil Lines Comfort Stay",
+    "query": "Civil Lines, Agra, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Civil Lines, Agra, Agra, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      78.00546,
+      27.196375
+    ]
+  },
+  {
+    "title": "Agra Taj East Gate Premium Stay",
+    "query": "Taj East Gate, Agra, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Taj East Gate Road, Agra, 282006, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.052207,
+      27.16733
+    ]
+  },
+  {
+    "title": "Jaipur Bani Park Budget Stay",
+    "query": "Bani Park, Jaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Bani Park, Jaipur, Jaipur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      75.7959,
+      26.931456
+    ]
+  },
+  {
+    "title": "Jaipur Pink City Budget Stay",
+    "query": "Pink City, Jaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Pink City, Jaipur, Jaipur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      75.830826,
+      26.929405
+    ]
+  },
+  {
+    "title": "Jaipur C-Scheme Comfort Stay",
+    "query": "C-Scheme, Jaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "C Scheme, Ashok Nagar, Jaipur, Jaipur, Rajasthan, India",
+    "placeType": [
+      "neighborhood"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      75.80552,
+      26.914478
+    ]
+  },
+  {
+    "title": "Jaipur Amer Road Comfort Stay",
+    "query": "Amer Road, Jaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Amer Road, Jaipur, 302002, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      75.84415,
+      26.958597
+    ]
+  },
+  {
+    "title": "Jaipur Civil Lines Premium Stay",
+    "query": "Civil Lines, Jaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Civil Lines, Jaipur, Jaipur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      75.77493,
+      26.911915
+    ]
+  },
+  {
+    "title": "Udaipur Ambamata Budget Stay",
+    "query": "Ambamata, Udaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Ambamata, Udaipur, Udaipur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      73.67228,
+      24.583525
+    ]
+  },
+  {
+    "title": "Udaipur Gangaur Ghat Budget Stay",
+    "query": "Gangaur Ghat, Udaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gangaur Ghat, Udaipur, 313031, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.683345,
+      24.58017
+    ]
+  },
+  {
+    "title": "Udaipur Fateh Sagar Comfort Stay",
+    "query": "Fateh Sagar, Udaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Fateh Sagar Road, Udaipur, 313004, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.681598,
+      24.596786
+    ]
+  },
+  {
+    "title": "Udaipur Lal Ghat Comfort Stay",
+    "query": "Lal Ghat, Udaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Lal Ghat, Udaipur, 313031, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.682985,
+      24.579358
+    ]
+  },
+  {
+    "title": "Udaipur Shavri Colony Premium Stay",
+    "query": "Shavri Colony, Udaipur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shavri Colony, Udaipur, Udaipur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      73.66253,
+      24.583656
+    ]
+  },
+  {
+    "title": "Jodhpur Nai Sarak Budget Stay",
+    "query": "Nai Sarak, Jodhpur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Nai Sarak, Jodhpur, 342002, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.024664,
+      26.292455
+    ]
+  },
+  {
+    "title": "Jodhpur Gulab Sagar Budget Stay",
+    "query": "Gulab Sagar, Jodhpur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gulab Sagar, Jodhpur, Jodhpur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      73.01517,
+      26.295712
+    ]
+  },
+  {
+    "title": "Jodhpur Ratanada Comfort Stay",
+    "query": "Ratanada, Jodhpur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Ratanada, Jodhpur, Jodhpur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      73.030655,
+      26.277555
+    ]
+  },
+  {
+    "title": "Jodhpur Circuit House Road Comfort Stay",
+    "query": "Circuit House Road, Jodhpur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Near Circuit House Road, Jodhpur, 342001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.991926,
+    "coordinates": [
+      73.038029,
+      26.285194
+    ]
+  },
+  {
+    "title": "Jodhpur Paota Premium Stay",
+    "query": "Paota, Jodhpur, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Paota, Jodhpur, Jodhpur, Rajasthan, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      73.038635,
+      26.297043
+    ]
+  },
+  {
+    "title": "Jaisalmer Dhibba Para Budget Stay",
+    "query": "Dhibba Para, Jaisalmer, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Jaisalmer, Raghogarh, Guna, Madhya Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.98,
+    "coordinates": [
+      77.20081,
+      24.325033
+    ]
+  },
+  {
+    "title": "Jaisalmer Patwa Haveli Budget Stay",
+    "query": "Patwa Haveli, Jaisalmer, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Jaisalmer, Raghogarh, Guna, Madhya Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.98,
+    "coordinates": [
+      77.20081,
+      24.325033
+    ]
+  },
+  {
+    "title": "Jaisalmer Gandhi Chowk Comfort Stay",
+    "query": "Gandhi Chowk, Jaisalmer, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gandhi Chok, Pokhran, 345021, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.967407,
+    "coordinates": [
+      71.915804,
+      26.91855
+    ]
+  },
+  {
+    "title": "Jaisalmer Sam Road Comfort Stay",
+    "query": "Sam Road, Jaisalmer, India",
+    "status": "SUCCESS",
+    "matchedPlace": "SAM Road, Jaisalmer, 345001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      70.919,
+      26.92557
+    ]
+  },
+  {
+    "title": "Jaisalmer Sam Sand Dunes Premium Stay",
+    "query": "Sam Sand Dunes, Jaisalmer, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Jaisalmer, Raghogarh, Guna, Madhya Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.98,
+    "coordinates": [
+      77.20081,
+      24.325033
+    ]
+  },
+  {
+    "title": "Varanasi Assi Ghat Budget Stay",
+    "query": "Assi Ghat, Varanasi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Assi Ghat Road, Varanasi, 221005, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.928519,
+    "coordinates": [
+      83.005018,
+      25.288166
+    ]
+  },
+  {
+    "title": "Varanasi Godowlia Budget Stay",
+    "query": "Godowlia, Varanasi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Godowalia Lanka Road, Varanasi, 221001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      83.005653,
+      25.307202
+    ]
+  },
+  {
+    "title": "Varanasi Lanka Comfort Stay",
+    "query": "Lanka, Varanasi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Lanka, Varanasi, Varanasi, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      82.99843,
+      25.281248
+    ]
+  },
+  {
+    "title": "Varanasi Cantonment Comfort Stay",
+    "query": "Cantonment, Varanasi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Cantonment Rd, Varanasi, 221002, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      82.995539,
+      25.336194
+    ]
+  },
+  {
+    "title": "Varanasi Shivala Premium Stay",
+    "query": "Shivala, Varanasi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shivala, Varanasi, Varanasi, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      83.006966,
+      25.292667
+    ]
+  },
+  {
+    "title": "Lucknow Aminabad Budget Stay",
+    "query": "Aminabad, Lucknow, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Aminabad, Lucknow, Lucknow, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      80.92715,
+      26.847683
+    ]
+  },
+  {
+    "title": "Lucknow Hazratganj Budget Stay",
+    "query": "Hazratganj, Lucknow, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hazratganj, Lucknow, Lucknow, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      80.94483,
+      26.854141
+    ]
+  },
+  {
+    "title": "Lucknow Gomti Nagar Comfort Stay",
+    "query": "Gomti Nagar, Lucknow, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gomti Nagar, Lucknow, Lucknow, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      81.000046,
+      26.852985
+    ]
+  },
+  {
+    "title": "Lucknow Indira Nagar Comfort Stay",
+    "query": "Indira Nagar, Lucknow, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Indira Nagar, Lucknow, Lucknow, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      80.991104,
+      26.882496
+    ]
+  },
+  {
+    "title": "Lucknow Vibhuti Khand Premium Stay",
+    "query": "Vibhuti Khand, Lucknow, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Vibhuti Khand Road, Lucknow, 226010, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.996033,
+      26.864566
+    ]
+  },
+  {
+    "title": "Amritsar Katra Ahluwalia Budget Stay",
+    "query": "Katra Ahluwalia, Amritsar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Katra Ahluwalia, Amritsar, Amritsar, Punjab, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      74.88556,
+      31.617823
+    ]
+  },
+  {
+    "title": "Amritsar Hall Bazaar Budget Stay",
+    "query": "Hall Bazaar, Amritsar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hall Bazar, Katra Ahluwalia, Amritsar, Amritsar, Punjab, India",
+    "placeType": [
+      "neighborhood"
+    ],
+    "relevance": 0.975926,
+    "coordinates": [
+      74.879,
+      31.628532
+    ]
+  },
+  {
+    "title": "Amritsar Lawrence Road Comfort Stay",
+    "query": "Lawrence Road, Amritsar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Lawrence Road, Amritsar, 143001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      74.877426,
+      31.645604
+    ]
+  },
+  {
+    "title": "Amritsar Ranjit Avenue Comfort Stay",
+    "query": "Ranjit Avenue, Amritsar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Ranjit Avenue, Amritsar, Amritsar, Punjab, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      74.86917,
+      31.66011
+    ]
+  },
+  {
+    "title": "Amritsar Mall Road Premium Stay",
+    "query": "Mall Road, Amritsar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mall Road, Amritsar, 143001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      74.862406,
+      31.642914
+    ]
+  },
+  {
+    "title": "Shimla Cart Road Budget Stay",
+    "query": "Cart Road, Shimla, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Cart Road, Shimla, 171001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.170048,
+      31.103852
+    ]
+  },
+  {
+    "title": "Shimla Lakkar Bazaar Budget Stay",
+    "query": "Lakkar Bazaar, Shimla, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Lakkar Bazaar Road, Shimla, 171001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.978661,
+    "coordinates": [
+      77.177458,
+      31.105668
+    ]
+  },
+  {
+    "title": "Shimla The Mall Comfort Stay",
+    "query": "The Mall, Shimla, India",
+    "status": "SUCCESS",
+    "matchedPlace": "The Mall, Shimla, 171001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      77.174034,
+      31.104253
+    ]
+  },
+  {
+    "title": "Shimla Chotta Shimla Comfort Stay",
+    "query": "Chotta Shimla, Shimla, India",
+    "status": "SUCCESS",
+    "matchedPlace": "New Shimla, Shimla, 171001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.702,
+    "coordinates": [
+      77.192487,
+      31.102876
+    ]
+  },
+  {
+    "title": "Shimla Mashobra Road Premium Stay",
+    "query": "Mashobra Road, Shimla, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Manali Old Manali Budget Stay",
+    "query": "Old Manali, Manali, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Leh-Manali Highway, Manali, 175103, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.905481,
+    "coordinates": [
+      77.185201,
+      32.264753
+    ]
+  },
+  {
+    "title": "Manali Mall Road Budget Stay",
+    "query": "Mall Road, Manali, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mall Rd, Manali, 175131, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.983704,
+    "coordinates": [
+      77.188978,
+      32.241714
+    ]
+  },
+  {
+    "title": "Manali Hadimba Road Comfort Stay",
+    "query": "Hadimba Road, Manali, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hadimba Road, Manali, 175131, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.183693,
+      32.24899
+    ]
+  },
+  {
+    "title": "Manali Aleo Comfort Stay",
+    "query": "Aleo, Manali, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Aler, Alair, 508101, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.613333,
+    "coordinates": [
+      79.053429,
+      17.646674
+    ]
+  },
+  {
+    "title": "Manali Solang Valley Premium Stay",
+    "query": "Solang Valley, Manali, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Manali, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.258484,
+      13.167439
+    ]
+  },
+  {
+    "title": "Dharamshala Kotwali Bazaar Budget Stay",
+    "query": "Kotwali Bazaar, Dharamshala, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kotwali Bazar Rd, Dharamshala, 176215, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.894307,
+    "coordinates": [
+      76.318485,
+      32.220112
+    ]
+  },
+  {
+    "title": "Dharamshala McLeod Ganj Budget Stay",
+    "query": "McLeod Ganj, Dharamshala, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Dharamshala Bhagsu Nag Comfort Stay",
+    "query": "Bhagsu Nag, Dharamshala, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Bhagsu Road, Dharamshala, 176219, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.7,
+    "coordinates": [
+      76.328261,
+      32.239752
+    ]
+  },
+  {
+    "title": "Dharamshala Dharamkot Comfort Stay",
+    "query": "Dharamkot, Dharamshala, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Dharamkot - Haini Road, Dharamshala, 176219, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.922667,
+    "coordinates": [
+      76.325393,
+      32.248878
+    ]
+  },
+  {
+    "title": "Dharamshala Sidhpur Premium Stay",
+    "query": "Sidhpur, Dharamshala, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Sidhpur, Dharamshala, Kangra, Himachal Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.986667,
+    "coordinates": [
+      76.34789,
+      32.193123
+    ]
+  },
+  {
+    "title": "Srinagar Dalgate Budget Stay",
+    "query": "Dalgate, Srinagar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Bishember Nagar-Dalgate Road, Srinagar, 190004, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      74.824794,
+      34.08315
+    ]
+  },
+  {
+    "title": "Srinagar Boulevard Road Budget Stay",
+    "query": "Boulevard Road, Srinagar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Boulevard Road, Srinagar, 190004, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      74.845619,
+      34.089432
+    ]
+  },
+  {
+    "title": "Srinagar Raj Bagh Comfort Stay",
+    "query": "Raj Bagh, Srinagar, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Srinagar Nishat Comfort Stay",
+    "query": "Nishat, Srinagar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Nishat Brein Link Road, Srinagar, 191121, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      74.884523,
+      34.113691
+    ]
+  },
+  {
+    "title": "Srinagar Shalimar Premium Stay",
+    "query": "Shalimar, Srinagar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shalimar Road, Srinagar, 190006, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      74.877222,
+      34.100457
+    ]
+  },
+  {
+    "title": "Leh Main Bazaar Budget Stay",
+    "query": "Main Bazaar, Leh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Main Bazaar, Leh, 194107, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.585546,
+      34.163653
+    ]
+  },
+  {
+    "title": "Leh Changspa Budget Stay",
+    "query": "Changspa, Leh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Changspa Road, Leh, 194107, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.943333,
+    "coordinates": [
+      77.578214,
+      34.169913
+    ]
+  },
+  {
+    "title": "Leh Fort Road Comfort Stay",
+    "query": "Fort Road, Leh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Fort Road, Leh, 194107, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.577817,
+      34.161585
+    ]
+  },
+  {
+    "title": "Leh Skara Comfort Stay",
+    "query": "Skara, Leh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Skara Rd, Leh, 194107, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      77.572645,
+      34.155917
+    ]
+  },
+  {
+    "title": "Leh Choglamsar Premium Stay",
+    "query": "Choglamsar, Leh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Leh, Thunag, Mandi, Himachal Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.653333,
+    "coordinates": [
+      77.18412,
+      31.575203
+    ]
+  },
+  {
+    "title": "Rishikesh Tapovan Budget Stay",
+    "query": "Tapovan, Rishikesh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Tapovan, Mangrulpir, Washim, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.653333,
+    "coordinates": [
+      77.28041,
+      20.388721
+    ]
+  },
+  {
+    "title": "Rishikesh Laxman Jhula Budget Stay",
+    "query": "Laxman Jhula, Rishikesh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Risikesh, Pawkidevi, 249192, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.953333,
+    "coordinates": [
+      78.389236,
+      30.137516
+    ]
+  },
+  {
+    "title": "Rishikesh Swarg Ashram Comfort Stay",
+    "query": "Swarg Ashram, Rishikesh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Risikesh, Pawkidevi, 249192, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.953333,
+    "coordinates": [
+      78.389236,
+      30.137516
+    ]
+  },
+  {
+    "title": "Rishikesh Muni Ki Reti Comfort Stay",
+    "query": "Muni Ki Reti, Rishikesh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Risikesh, Pawkidevi, 249192, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.953333,
+    "coordinates": [
+      78.389236,
+      30.137516
+    ]
+  },
+  {
+    "title": "Rishikesh Neelkanth Road Premium Stay",
+    "query": "Neelkanth Road, Rishikesh, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Thano Road, Rishikesh, 249204, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.74,
+    "coordinates": [
+      78.1542,
+      30.191758
+    ]
+  },
+  {
+    "title": "Haridwar Har Ki Pauri Budget Stay",
+    "query": "Har Ki Pauri, Haridwar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Har Ki Pauri Marg, Haridwar, 249401, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.90517,
+    "coordinates": [
+      78.17251,
+      29.962237
+    ]
+  },
+  {
+    "title": "Haridwar Moti Bazaar Budget Stay",
+    "query": "Moti Bazaar, Haridwar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "India Mart Lane, Haridwar, 249410, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.98,
+    "coordinates": [
+      78.135745,
+      29.936001
+    ]
+  },
+  {
+    "title": "Haridwar Ranipur Comfort Stay",
+    "query": "Ranipur, Haridwar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Ranipur, Haridwar, Haridwar, Uttarakhand, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      77.99337,
+      29.81214
+    ]
+  },
+  {
+    "title": "Haridwar Kankhal Comfort Stay",
+    "query": "Kankhal, Haridwar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "India Border Road, Tamu, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      94.308045,
+      24.246793
+    ]
+  },
+  {
+    "title": "Haridwar Bhupatwala Premium Stay",
+    "query": "Bhupatwala, Haridwar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "India Mart Lane, Haridwar, 249410, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.653333,
+    "coordinates": [
+      78.135745,
+      29.936001
+    ]
+  },
+  {
+    "title": "Dehradun Paltan Bazaar Budget Stay",
+    "query": "Paltan Bazaar, Dehradun, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Paltan Bazar, Dehradun, 248012, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.99433,
+    "coordinates": [
+      78.038403,
+      30.321306
+    ]
+  },
+  {
+    "title": "Dehradun Rajpur Road Budget Stay",
+    "query": "Rajpur Road, Dehradun, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Rajpur Road, Dehradun, 248009, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.089908,
+      30.384605
+    ]
+  },
+  {
+    "title": "Dehradun Clock Tower Comfort Stay",
+    "query": "Clock Tower, Dehradun, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Indian Institute of Remote Sensing Road, Dehradun, 248012, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.049277,
+      30.339671
+    ]
+  },
+  {
+    "title": "Dehradun Malsi Comfort Stay",
+    "query": "Malsi, Dehradun, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Malsi, Dehradun, Dehradun, Uttarakhand, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      78.07528,
+      30.369846
+    ]
+  },
+  {
+    "title": "Dehradun Sahastradhara Road Premium Stay",
+    "query": "Sahastradhara Road, Dehradun, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Sahastradhara Road, Dehradun, 248013, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.130278,
+      30.38606
+    ]
+  },
+  {
+    "title": "Nainital Tallital Budget Stay",
+    "query": "Tallital, Nainital, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Tallihal, Ron, Gadag, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.633333,
+    "coordinates": [
+      75.79551,
+      15.774569
+    ]
+  },
+  {
+    "title": "Nainital Mallital Budget Stay",
+    "query": "Mallital, Nainital, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mallial, Mahabubabad, Mahabubabad, Telangana, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.633333,
+    "coordinates": [
+      79.961624,
+      17.559929
+    ]
+  },
+  {
+    "title": "Nainital Mall Road Comfort Stay",
+    "query": "Mall Road, Nainital, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mall Road, Nainital, 263001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      79.463927,
+      29.381059
+    ]
+  },
+  {
+    "title": "Nainital Ayarpata Comfort Stay",
+    "query": "Ayarpata, Nainital, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Nainital Road, Haldwani, 263139, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.9,
+    "coordinates": [
+      79.536288,
+      29.245001
+    ]
+  },
+  {
+    "title": "Nainital Sherwani Premium Stay",
+    "query": "Sherwani, Nainital, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kaldhungi-Nainital Road, Nainital, 263001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.976667,
+    "coordinates": [
+      79.445814,
+      29.392537
+    ]
+  },
+  {
+    "title": "Mumbai Colaba Budget Stay",
+    "query": "Colaba, Mumbai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Colaba, Mumbai, Mumbai City, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      72.825195,
+      18.915073
+    ]
+  },
+  {
+    "title": "Mumbai Dadar Budget Stay",
+    "query": "Dadar, Mumbai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Dr Ghanti Road, Mumbai, 400014, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      72.851071,
+      19.01639
+    ]
+  },
+  {
+    "title": "Mumbai Bandra West Comfort Stay",
+    "query": "Bandra West, Mumbai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Bandra West, Mumbai, Mumbai Suburban, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      72.82953,
+      19.059565
+    ]
+  },
+  {
+    "title": "Mumbai Powai Comfort Stay",
+    "query": "Powai, Mumbai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Powai, Mumbai, Mumbai Suburban, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      72.907135,
+      19.118177
+    ]
+  },
+  {
+    "title": "Mumbai Nariman Point Premium Stay",
+    "query": "Nariman Point, Mumbai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Nariman Point, Mumbai, Mumbai City, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      72.822266,
+      18.925081
+    ]
+  },
+  {
+    "title": "Pune Shivajinagar Budget Stay",
+    "query": "Shivajinagar, Pune, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shivaji Nagar, Pune, Pune, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      73.847435,
+      18.530819
+    ]
+  },
+  {
+    "title": "Pune Deccan Gymkhana Budget Stay",
+    "query": "Deccan Gymkhana, Pune, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Deccan Gymkhana Road, Pune, 411004, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.839924,
+      18.515977
+    ]
+  },
+  {
+    "title": "Pune Koregaon Park Comfort Stay",
+    "query": "Koregaon Park, Pune, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Koregaon Park, Pune, Pune, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      73.89386,
+      18.53624
+    ]
+  },
+  {
+    "title": "Pune Viman Nagar Comfort Stay",
+    "query": "Viman Nagar, Pune, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Viman Nagar, Pune, Pune, Maharashtra, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.920876,
+      18.565002
+    ]
+  },
+  {
+    "title": "Pune Boat Club Road Premium Stay",
+    "query": "Boat Club Road, Pune, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Boat Club Road, Pune, 411006, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.876856,
+      18.539165
+    ]
+  },
+  {
+    "title": "Goa Calangute Budget Stay",
+    "query": "Calangute, Goa, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Calangute, Mapusa, North Goa, Goa, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.76461,
+      15.545683
+    ]
+  },
+  {
+    "title": "Goa Anjuna Budget Stay",
+    "query": "Anjuna, Goa, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Anjuna, Mapusa, North Goa, Goa, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      73.7449,
+      15.585425
+    ]
+  },
+  {
+    "title": "Goa Candolim Comfort Stay",
+    "query": "Candolim, Goa, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Candolim, Mapusa, North Goa, Goa, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.986667,
+    "coordinates": [
+      73.76736,
+      15.520669
+    ]
+  },
+  {
+    "title": "Goa Panaji Comfort Stay",
+    "query": "Panaji, Goa, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Goa, Latehar, Latehar, Jharkhand, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.98,
+    "coordinates": [
+      84.554726,
+      23.731037
+    ]
+  },
+  {
+    "title": "Goa Palolem Premium Stay",
+    "query": "Palolem, Goa, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Goa, Latehar, Latehar, Jharkhand, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.653333,
+    "coordinates": [
+      84.554726,
+      23.731037
+    ]
+  },
+  {
+    "title": "Kochi Fort Kochi Budget Stay",
+    "query": "Fort Kochi, Kochi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Fort Kochi, Kochi, Ernakulam, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.983704,
+    "coordinates": [
+      76.2428,
+      9.966457
+    ]
+  },
+  {
+    "title": "Kochi Mattancherry Budget Stay",
+    "query": "Mattancherry, Kochi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mattancherry, Kochi, Ernakulam, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.257996,
+      9.959264
+    ]
+  },
+  {
+    "title": "Kochi Marine Drive Comfort Stay",
+    "query": "Marine Drive, Kochi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Marine Drive, Paradip, 754142, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.703704,
+    "coordinates": [
+      86.657035,
+      20.255328
+    ]
+  },
+  {
+    "title": "Kochi Edappally Comfort Stay",
+    "query": "Edappally, Kochi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Edappally, Ernakulam, Ernakulam, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.82,
+    "coordinates": [
+      76.312485,
+      10.02609
+    ]
+  },
+  {
+    "title": "Kochi Willingdon Island Premium Stay",
+    "query": "Willingdon Island, Kochi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Willingdon Island, Kochi, Ernakulam, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.983704,
+    "coordinates": [
+      76.27303,
+      9.961254
+    ]
+  },
+  {
+    "title": "Munnar Munnar Town Budget Stay",
+    "query": "Munnar Town, Munnar, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Munnar Old Munnar Budget Stay",
+    "query": "Old Munnar, Munnar, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Munnar Chithirapuram Comfort Stay",
+    "query": "Chithirapuram, Munnar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Chithirapuram Road, Munnar, 685565, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.933333,
+    "coordinates": [
+      77.047184,
+      10.018315
+    ]
+  },
+  {
+    "title": "Munnar Pallivasal Comfort Stay",
+    "query": "Pallivasal, Munnar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Pallivasal, Munnar, Idukki, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.05174,
+      10.050653
+    ]
+  },
+  {
+    "title": "Munnar Kannan Devan Hills Premium Stay",
+    "query": "Kannan Devan Hills, Munnar, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kannan Devan Hills, Munnar, Idukki, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.1093,
+      10.144317
+    ]
+  },
+  {
+    "title": "Alleppey Alappuzha Town Budget Stay",
+    "query": "Alappuzha Town, Alleppey, India",
+    "status": "SUCCESS",
+    "matchedPlace": "VCSB Road, Alappuzha, 688001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.74,
+    "coordinates": [
+      76.333312,
+      9.499843
+    ]
+  },
+  {
+    "title": "Alleppey Alappuzha Beach Budget Stay",
+    "query": "Alappuzha Beach, Alleppey, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Elephant Gate Road, Alappuzha, 688012, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.855,
+    "coordinates": [
+      76.320478,
+      9.494039
+    ]
+  },
+  {
+    "title": "Alleppey Finishing Point Comfort Stay",
+    "query": "Finishing Point, Alleppey, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Boat Race Finishing Point Road, Alappuzha, 688013, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.981852,
+    "coordinates": [
+      76.3511,
+      9.501663
+    ]
+  },
+  {
+    "title": "Alleppey Punnamada Comfort Stay",
+    "query": "Punnamada, Alleppey, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Punnamada Road, Alappuzha, 688013, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.93,
+    "coordinates": [
+      76.34669,
+      9.512549
+    ]
+  },
+  {
+    "title": "Alleppey Pathiramanal Premium Stay",
+    "query": "Pathiramanal, Alleppey, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Thiruvananthapuram East Fort Budget Stay",
+    "query": "East Fort, Thiruvananthapuram, India",
+    "status": "SUCCESS",
+    "matchedPlace": "East Fort, Pazhavangadi, Thiruvananthapuram, Thiruvananthapuram, Kerala, India",
+    "placeType": [
+      "neighborhood"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.94738,
+      8.480642
+    ]
+  },
+  {
+    "title": "Thiruvananthapuram Statue Budget Stay",
+    "query": "Statue, Thiruvananthapuram, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Statue, Palayam, Thiruvananthapuram, Thiruvananthapuram, Kerala, India",
+    "placeType": [
+      "neighborhood"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      76.95045,
+      8.495991
+    ]
+  },
+  {
+    "title": "Thiruvananthapuram Vellayambalam Comfort Stay",
+    "query": "Vellayambalam, Thiruvananthapuram, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Vellayambalam, Thiruvananthapuram, Thiruvananthapuram, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      76.9625,
+      8.511405
+    ]
+  },
+  {
+    "title": "Thiruvananthapuram Kowdiar Comfort Stay",
+    "query": "Kowdiar, Thiruvananthapuram, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kowdiar, Thiruvananthapuram, Thiruvananthapuram, Kerala, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      76.960724,
+      8.522261
+    ]
+  },
+  {
+    "title": "Thiruvananthapuram Kovalam Premium Stay",
+    "query": "Kovalam, Thiruvananthapuram, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kovalam Rd, Thiruvananthapuram, 695027, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      76.959449,
+      8.426295
+    ]
+  },
+  {
+    "title": "Ooty Charing Cross Budget Stay",
+    "query": "Charing Cross, Ooty, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Charring Cross, Ooty, 643001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.968661,
+    "coordinates": [
+      76.703878,
+      11.404532
+    ]
+  },
+  {
+    "title": "Ooty Commercial Road Budget Stay",
+    "query": "Commercial Road, Ooty, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Commercial Road, Ooty, 643001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.701802,
+      11.404931
+    ]
+  },
+  {
+    "title": "Ooty Fern Hill Comfort Stay",
+    "query": "Fern Hill, Ooty, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Fern Hill, New Delhi, 110074, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.703704,
+    "coordinates": [
+      77.178079,
+      28.475812
+    ]
+  },
+  {
+    "title": "Ooty Lovedale Comfort Stay",
+    "query": "Lovedale, Ooty, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Lovedale, Coonoor, Nilgiris, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.82,
+    "coordinates": [
+      76.70213,
+      11.3779
+    ]
+  },
+  {
+    "title": "Ooty Doddabetta Road Premium Stay",
+    "query": "Doddabetta Road, Ooty, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Doddabetta Road, Ooty, 643002, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.729009,
+      11.418704
+    ]
+  },
+  {
+    "title": "Coorg Madikeri Budget Stay",
+    "query": "Madikeri, Coorg, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Opposite Indian Oil Petrol Bunk, Madikeri, 571201, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.97,
+    "coordinates": [
+      75.748505,
+      12.414374
+    ]
+  },
+  {
+    "title": "Coorg Raja's Seat Budget Stay",
+    "query": "Raja's Seat, Coorg, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Opposite Indian Oil Petrol Bunk, Madikeri, 571201, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.95,
+    "coordinates": [
+      75.748505,
+      12.414374
+    ]
+  },
+  {
+    "title": "Coorg Kushalnagar Comfort Stay",
+    "query": "Kushalnagar, Coorg, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Kushalnagara, Kushalanagar, Kodagu, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.973333,
+    "coordinates": [
+      75.96283,
+      12.458769
+    ]
+  },
+  {
+    "title": "Coorg Virajpet Comfort Stay",
+    "query": "Virajpet, Coorg, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Opposite Indian Oil Petrol Bunk, Madikeri, 571201, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.63,
+    "coordinates": [
+      75.748505,
+      12.414374
+    ]
+  },
+  {
+    "title": "Coorg Suntikoppa Premium Stay",
+    "query": "Suntikoppa, Coorg, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shuntikoppa, Sagara, Shimoga, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.637333,
+    "coordinates": [
+      74.99112,
+      14.316604
+    ]
+  },
+  {
+    "title": "Bengaluru Majestic Budget Stay",
+    "query": "Majestic, Bengaluru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Majestic, Bengaluru, Bengaluru Urban, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      77.57381,
+      12.978047
+    ]
+  },
+  {
+    "title": "Bengaluru Jayanagar Budget Stay",
+    "query": "Jayanagar, Bengaluru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Jayanagar, Bengaluru, Bengaluru Urban, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.58946,
+      12.918622
+    ]
+  },
+  {
+    "title": "Bengaluru Indiranagar Comfort Stay",
+    "query": "Indiranagar, Bengaluru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Indiranagar, Bengaluru, Bengaluru Urban, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.64106,
+      12.972655
+    ]
+  },
+  {
+    "title": "Bengaluru Whitefield Comfort Stay",
+    "query": "Whitefield, Bengaluru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Whitefield, Bengaluru, Bengaluru Urban, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      77.74998,
+      12.969823
+    ]
+  },
+  {
+    "title": "Bengaluru Vittal Mallya Road Premium Stay",
+    "query": "Vittal Mallya Road, Bengaluru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Vittal Mallya Road, Bengaluru, 560001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      77.597034,
+      12.971135
+    ]
+  },
+  {
+    "title": "Hyderabad Abids Budget Stay",
+    "query": "Abids, Hyderabad, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Abids, Hyderabad, Hyderabad, Telangana, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      78.47627,
+      17.38842
+    ]
+  },
+  {
+    "title": "Hyderabad Charminar Budget Stay",
+    "query": "Charminar, Hyderabad, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Charminar Road, Hyderabad, 500002, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.473529,
+      17.356303
+    ]
+  },
+  {
+    "title": "Hyderabad Banjara Hills Comfort Stay",
+    "query": "Banjara Hills, Hyderabad, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Banjara Hills, Hyderabad, Hyderabad, Telangana, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      78.43872,
+      17.416945
+    ]
+  },
+  {
+    "title": "Hyderabad HITEC City Comfort Stay",
+    "query": "HITEC City, Hyderabad, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hyderabad, Hasanganj, Unnao, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.50244,
+      26.82115
+    ]
+  },
+  {
+    "title": "Hyderabad Madhapur Premium Stay",
+    "query": "Madhapur, Hyderabad, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Madhapur, Hyderabad, Ranga Reddy, Telangana, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      78.39268,
+      17.440971
+    ]
+  },
+  {
+    "title": "Hampi Hampi Bazaar Budget Stay",
+    "query": "Hampi Bazaar, Hampi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hampi Bazar, Hosapete, 583239, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.983025,
+    "coordinates": [
+      76.462087,
+      15.334753
+    ]
+  },
+  {
+    "title": "Hampi Virupaksha Temple Budget Stay",
+    "query": "Virupaksha Temple, Hampi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hampi, Hosapete, Vijayanagara, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.4609,
+      15.335622
+    ]
+  },
+  {
+    "title": "Hampi Kamalapura Comfort Stay",
+    "query": "Kamalapura, Hampi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hampi, Hosapete, Vijayanagara, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.666667,
+    "coordinates": [
+      76.4609,
+      15.335622
+    ]
+  },
+  {
+    "title": "Hampi Anegundi Comfort Stay",
+    "query": "Anegundi, Hampi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hampi, Hosapete, Vijayanagara, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.666667,
+    "coordinates": [
+      76.4609,
+      15.335622
+    ]
+  },
+  {
+    "title": "Hampi Sanapur Premium Stay",
+    "query": "Sanapur, Hampi, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Hampi, Hosapete, Vijayanagara, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.666667,
+    "coordinates": [
+      76.4609,
+      15.335622
+    ]
+  },
+  {
+    "title": "Mysuru Devaraja Market Budget Stay",
+    "query": "Devaraja Market, Mysuru, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Mysuru Nazarbad Budget Stay",
+    "query": "Nazarbad, Mysuru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Nazarbad, Doora, Mysore, Mysuru, Karnataka, India",
+    "placeType": [
+      "neighborhood"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.66391,
+      12.308627
+    ]
+  },
+  {
+    "title": "Mysuru Vijayanagar Comfort Stay",
+    "query": "Vijayanagar, Mysuru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Vijayanagar, Mysore, Mysuru, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.61627,
+      12.326111
+    ]
+  },
+  {
+    "title": "Mysuru Gokulam Comfort Stay",
+    "query": "Gokulam, Mysuru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gokulam, Mysore, Mysuru, Karnataka, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.62666,
+      12.327055
+    ]
+  },
+  {
+    "title": "Mysuru Chamundi Hill Road Premium Stay",
+    "query": "Chamundi Hill Road, Mysuru, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Chamundi Hill Road, Mysore, 570010, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      76.683793,
+      12.291064
+    ]
+  },
+  {
+    "title": "Chennai Triplicane Budget Stay",
+    "query": "Triplicane, Chennai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Triplicane, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.27421,
+      13.058897
+    ]
+  },
+  {
+    "title": "Chennai Mylapore Budget Stay",
+    "query": "Mylapore, Chennai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mylapore, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.27088,
+      13.031938
+    ]
+  },
+  {
+    "title": "Chennai T Nagar Comfort Stay",
+    "query": "T Nagar, Chennai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "T Nagar, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      80.24252,
+      13.046309
+    ]
+  },
+  {
+    "title": "Chennai Adyar Comfort Stay",
+    "query": "Adyar, Chennai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Adyar, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.25779,
+      13.006768
+    ]
+  },
+  {
+    "title": "Chennai Neelankarai Premium Stay",
+    "query": "Neelankarai, Chennai, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Neelankarai, Chennai, Chennai, Tamil Nadu, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      80.261986,
+      12.952432
+    ]
+  },
+  {
+    "title": "Pondicherry White Town Budget Stay",
+    "query": "White Town, Pondicherry, India",
+    "status": "SUCCESS",
+    "matchedPlace": "White Town, Pondicherry, Puducherry, Puducherry, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      79.83362,
+      11.931147
+    ]
+  },
+  {
+    "title": "Pondicherry French Quarter Budget Stay",
+    "query": "French Quarter, Pondicherry, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Quarters, Bahour, 605106, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.722143,
+    "coordinates": [
+      79.631257,
+      11.870355
+    ]
+  },
+  {
+    "title": "Pondicherry Mission Street Comfort Stay",
+    "query": "Mission Street, Pondicherry, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mission Street, Pondicherry, 605001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      79.830951,
+      11.934414
+    ]
+  },
+  {
+    "title": "Pondicherry Auroville Road Comfort Stay",
+    "query": "Auroville Road, Pondicherry, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mannutrimangalam, Pondicherry, 605111, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.915481,
+    "coordinates": [
+      79.789534,
+      12.021349
+    ]
+  },
+  {
+    "title": "Pondicherry Beach Road Premium Stay",
+    "query": "Beach Road, Pondicherry, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Goubert Avenue, Pondicherry, 605001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      79.835363,
+      11.930187
+    ]
+  },
+  {
+    "title": "Kolkata Esplanade Budget Stay",
+    "query": "Esplanade, Kolkata, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Esplanade Row West, Kolkata, 700001, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      88.34383,
+      22.567905
+    ]
+  },
+  {
+    "title": "Kolkata College Street Budget Stay",
+    "query": "College Street, Kolkata, India",
+    "status": "SUCCESS",
+    "matchedPlace": "College Street, Kolkata, 700012, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      88.361258,
+      22.57067
+    ]
+  },
+  {
+    "title": "Kolkata Park Street Comfort Stay",
+    "query": "Park Street, Kolkata, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Park Street, Kolkata, 700016, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      88.358725,
+      22.548482
+    ]
+  },
+  {
+    "title": "Kolkata Salt Lake Comfort Stay",
+    "query": "Salt Lake, Kolkata, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Salt Lake Bypass, Kolkata, 700099, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.928519,
+    "coordinates": [
+      88.412025,
+      22.557527
+    ]
+  },
+  {
+    "title": "Kolkata Alipore Premium Stay",
+    "query": "Alipore, Kolkata, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Alipore, Kolkata, Kolkata, West Bengal, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      88.33137,
+      22.52754
+    ]
+  },
+  {
+    "title": "Darjeeling Chowrasta Budget Stay",
+    "query": "Chowrasta, Darjeeling, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Chowrasta, Darjeeling, 734101, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      88.267512,
+      27.044628
+    ]
+  },
+  {
+    "title": "Darjeeling Gandhi Road Budget Stay",
+    "query": "Gandhi Road, Darjeeling, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Gandhi Road, Darjeeling, 734101, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      88.265063,
+      27.037701
+    ]
+  },
+  {
+    "title": "Darjeeling Mall Road Comfort Stay",
+    "query": "Mall Road, Darjeeling, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mall Road, Darjeeling, 734101, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 1,
+    "coordinates": [
+      88.267783,
+      27.045036
+    ]
+  },
+  {
+    "title": "Darjeeling Lebong Comfort Stay",
+    "query": "Lebong, Darjeeling, India",
+    "status": "FAILED",
+    "reason": "No suitable locality-level match found"
+  },
+  {
+    "title": "Darjeeling Ghoom Premium Stay",
+    "query": "Ghoom, Darjeeling, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Goom, Lakhimpur, Lakhimpur Kheri, Uttar Pradesh, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.621333,
+    "coordinates": [
+      80.82602,
+      28.11285
+    ]
+  },
+  {
+    "title": "Gangtok MG Marg Budget Stay",
+    "query": "MG Marg, Gangtok, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Mahatma Gandhi Marg, Gangtok, 737101, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.993704,
+    "coordinates": [
+      88.612459,
+      27.329666
+    ]
+  },
+  {
+    "title": "Gangtok Deorali Budget Stay",
+    "query": "Deorali, Gangtok, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Deorali Rd, Gangtok, 737102, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.932667,
+    "coordinates": [
+      88.606336,
+      27.319605
+    ]
+  },
+  {
+    "title": "Gangtok Tadong Comfort Stay",
+    "query": "Tadong, Gangtok, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Tadong, Gangtok, Gangtok, Sikkim, India",
+    "placeType": [
+      "locality"
+    ],
+    "relevance": 0.996667,
+    "coordinates": [
+      88.60639,
+      27.33032
+    ]
+  },
+  {
+    "title": "Gangtok Development Area Comfort Stay",
+    "query": "Development Area, Gangtok, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Development Area, Nashik, 422401, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.687407,
+    "coordinates": [
+      73.828925,
+      19.906355
+    ]
+  },
+  {
+    "title": "Gangtok Tashi View Point Premium Stay",
+    "query": "Tashi View Point, Gangtok, India",
+    "status": "SUCCESS",
+    "matchedPlace": "Shanti View Point, Gangtok, 737102, India",
+    "placeType": [
+      "address"
+    ],
+    "relevance": 0.708756,
+    "coordinates": [
+      88.574025,
+      27.297647
+    ]
+  }
+]

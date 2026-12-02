@@ -23,15 +23,29 @@ module.exports.savedRedirectUrl = (req,res,next)=>{
 }
 
 //Ownership Middlware
-module.exports.isOwner = async(req,res,next)=>{
-    let { id }  = req.params;
-    let listing = await Listing.findById(id);
-    if(!listing.owner.equals(res.locals.currUser._id)){
-        req.flash("error","You are not authorized to do this action");
+module.exports.isOwner = async (req, res, next) => {
+    const { id } = req.params;
+
+    const listing = await Listing.findById(id);
+
+    if (!listing) {
+        return next(new ExpressError("Listing not found", 404));
+    }
+
+    // Seeded hotels are managed by the application.
+    if (listing.isSeeded) {
+        req.flash("error", "This hotel listing cannot be modified.");
         return res.redirect(`/listings/${id}`);
     }
+
+    // Only the listing owner can modify their listing.
+    if (!listing.owner || !listing.owner.equals(res.locals.currUser._id)) {
+        req.flash("error", "You are not authorized to do this action.");
+        return res.redirect(`/listings/${id}`);
+    }
+
     next();
-}
+};
 
 //Listing Validation Middleware
 module.exports.validateListing = (req,res,next)=>{

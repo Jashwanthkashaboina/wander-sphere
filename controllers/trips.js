@@ -115,15 +115,15 @@ const findNearbyHotels = async (itinerary) => {
         return [];
     }
 
-    const allHotels = await Listing.find({
-        "geometry.coordinates": {
-            $exists: true
-        }
+    // Fetch only listings classified as hotels.
+    const hotels = await Listing.find({
+        listingType: "hotel",
+        "geometry.coordinates": { $exists: true }
     });
 
     const nearbyHotels = [];
 
-    for (const hotel of allHotels) {
+    for (const hotel of hotels) {
         if (
             !hotel.geometry ||
             !Array.isArray(hotel.geometry.coordinates) ||
@@ -186,6 +186,7 @@ const findNearbyHotels = async (itinerary) => {
 // Create Trip
 // =========================
 
+
 module.exports.createTrip = async (req, res) => {
     try {
         const {
@@ -197,22 +198,24 @@ module.exports.createTrip = async (req, res) => {
             hotelId
         } = req.body;
 
-        // Validate and normalize destination.
-        let normalizedDestination;
+        let resolvedDestination;
 
         try {
-            normalizedDestination =
+            resolvedDestination =
                 await resolveIndianDestination(destination);
 
         } catch (error) {
-            console.error("Destination Validation Error:", error.message);
+            console.error(
+                "Destination Validation Error:",
+                error.message
+            );
 
             return res.status(503).json({
                 message: "Unable to verify the destination. Please try again."
             });
         }
 
-        if (!normalizedDestination) {
+        if (!resolvedDestination) {
             return res.status(400).json({
                 message: "Please enter a valid Indian city or destination."
             });
@@ -220,7 +223,14 @@ module.exports.createTrip = async (req, res) => {
 
         const trip = new Trip({
             userId: req.user._id,
-            destination: normalizedDestination,
+
+            destination: resolvedDestination.name,
+
+            destinationLocation: {
+                latitude: resolvedDestination.latitude,
+                longitude: resolvedDestination.longitude
+            },
+
             startDate,
             endDate,
             travellers,
@@ -243,6 +253,7 @@ module.exports.createTrip = async (req, res) => {
         });
     }
 };
+
 
 
 // =========================
@@ -488,7 +499,11 @@ module.exports.selectHotel = async (req, res) => {
                 });
             }
 
-            hotel = await Listing.findById(req.body.hotelId);
+            // Only records explicitly classified as hotels can be selected.
+            hotel = await Listing.findOne({
+                _id: req.body.hotelId,
+                listingType: "hotel"
+            });
 
             if (!hotel) {
                 return res.status(404).json({
@@ -567,9 +582,40 @@ module.exports.selectHotel = async (req, res) => {
         }
 
         // Fetch existing POIs or dynamically discover them.
+        
+        let destinationLocation = trip.destinationLocation;
+
+        // Support older trips that were created before coordinates were stored.
+        if (
+            !destinationLocation ||
+            !Number.isFinite(destinationLocation.latitude) ||
+            !Number.isFinite(destinationLocation.longitude)
+        ) {
+            const resolvedDestination =
+                await resolveIndianDestination(trip.destination);
+
+            if (!resolvedDestination) {
+                throw new Error(
+                    "Unable to resolve verified coordinates for this trip destination"
+                );
+            }
+
+            destinationLocation = {
+                latitude: resolvedDestination.latitude,
+                longitude: resolvedDestination.longitude
+            };
+
+            trip.destination = resolvedDestination.name;
+            trip.destinationLocation = destinationLocation;
+
+            await trip.save();
+        }
+
         const allPOIs = await getOrDiscoverDestinationPOIs(
-            trip.destination
+            trip.destination,
+            destinationLocation
         );
+
 
         let remainingPOIs = [...allPOIs];
         let dailyRemainingBudget = activityBudget;

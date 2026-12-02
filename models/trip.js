@@ -16,6 +16,20 @@ const tripSchema = new Schema({
         trim: true
     },
 
+    // Verified destination coordinates from Mapbox.
+    destinationLocation: {
+        latitude: {
+            type: Number,
+            min: -90,
+            max: 90
+        },
+        longitude: {
+            type: Number,
+            min: -180,
+            max: 180
+        }
+    },
+
     startDate: {
         type: Date,
         required: true
@@ -72,6 +86,5 @@ tripSchema.index({
     userId: 1,
     createdAt: -1
 });
-
 
 module.exports = mongoose.model("Trip", tripSchema);

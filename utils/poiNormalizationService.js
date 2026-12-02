@@ -1,7 +1,4 @@
 
-// utils/poiNormalizationService.js
-
-// Map OpenTripMap kinds to categories supported by WanderSphere.
 const CATEGORY_MAPPINGS = [
     {
         category: "history",
@@ -25,11 +22,7 @@ const CATEGORY_MAPPINGS = [
     },
     {
         category: "wildlife",
-        kinds: [
-            "zoos",
-            "aquariums",
-            "wildlife"
-        ]
+        kinds: ["zoos", "aquariums", "wildlife"]
     },
     {
         category: "spiritual",
@@ -52,22 +45,14 @@ const CATEGORY_MAPPINGS = [
     },
     {
         category: "shopping",
-        kinds: [
-            "shops",
-            "markets"
-        ]
+        kinds: ["shops", "markets"]
     },
     {
         category: "food",
-        kinds: [
-            "foods",
-            "restaurants"
-        ]
+        kinds: ["foods", "restaurants"]
     }
 ];
 
-// Estimate visit duration based on the mapped category.
-// These are planning estimates, not official attraction timings.
 const VISIT_DURATIONS = {
     history: 90,
     nature: 60,
@@ -78,7 +63,6 @@ const VISIT_DURATIONS = {
     food: 60
 };
 
-// Infer indoor/outdoor only when the kind gives a reasonable indication.
 const INDOOR_KINDS = [
     "museums",
     "aquariums",
@@ -96,7 +80,26 @@ const OUTDOOR_KINDS = [
     "geological_formations"
 ];
 
-// Convert OpenTripMap kinds into an array.
+const MAX_POI_DISTANCE_KM = 15;
+
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const toRadians = degree => degree * Math.PI / 180;
+
+    const dLat = toRadians(lat2 - lat1);
+    const dLon = toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return 6371 * 2 * Math.atan2(
+        Math.sqrt(a),
+        Math.sqrt(1 - a)
+    );
+};
+
 const getKinds = (kinds) => {
     if (typeof kinds !== "string") {
         return [];
@@ -108,16 +111,9 @@ const getKinds = (kinds) => {
         .filter(Boolean);
 };
 
-// Find the best matching WanderSphere category.
 const getCategory = (kinds) => {
-
     for (const mapping of CATEGORY_MAPPINGS) {
-
-        const matched = kinds.some(kind =>
-            mapping.kinds.includes(kind)
-        );
-
-        if (matched) {
+        if (kinds.some(kind => mapping.kinds.includes(kind))) {
             return mapping.category;
         }
     }
@@ -125,9 +121,7 @@ const getCategory = (kinds) => {
     return null;
 };
 
-// Infer whether the attraction is indoor or outdoor.
 const getIndoorOutdoor = (kinds) => {
-
     if (kinds.some(kind => INDOOR_KINDS.includes(kind))) {
         return "indoor";
     }
@@ -139,9 +133,12 @@ const getIndoorOutdoor = (kinds) => {
     return undefined;
 };
 
-// Normalize one OpenTripMap POI.
-const normalizeOpenTripMapPOI = (poi, destination) => {
-
+// Normalize only POIs geographically close to the verified destination.
+const normalizeOpenTripMapPOI = (
+    poi,
+    destination,
+    destinationLocation
+) => {
     if (!poi || typeof poi !== "object") {
         return null;
     }
@@ -154,7 +151,14 @@ const normalizeOpenTripMapPOI = (poi, destination) => {
 
     const normalizedDestination = String(destination || "").trim();
 
-    // Validate required fields.
+    const destinationLatitude = Number(
+        destinationLocation?.latitude
+    );
+
+    const destinationLongitude = Number(
+        destinationLocation?.longitude
+    );
+
     if (
         !name ||
         !externalId ||
@@ -164,16 +168,27 @@ const normalizeOpenTripMapPOI = (poi, destination) => {
         latitude < -90 ||
         latitude > 90 ||
         longitude < -180 ||
-        longitude > 180
+        longitude > 180 ||
+        !Number.isFinite(destinationLatitude) ||
+        !Number.isFinite(destinationLongitude)
     ) {
         return null;
     }
 
-    const kinds = getKinds(poi.kinds);
+    const distance = calculateDistance(
+        destinationLatitude,
+        destinationLongitude,
+        latitude,
+        longitude
+    );
 
+    if (distance > MAX_POI_DISTANCE_KM) {
+        return null;
+    }
+
+    const kinds = getKinds(poi.kinds);
     const category = getCategory(kinds);
 
-    // Ignore POIs whose categories cannot be mapped reliably.
     if (!category) {
         return null;
     }
@@ -189,10 +204,7 @@ const normalizeOpenTripMapPOI = (poi, destination) => {
         },
 
         visitDuration: VISIT_DURATIONS[category],
-
-        // No verified ticket-price data is available here.
         entryCost: 0,
-
         source: "opentripmap",
         externalId
     };

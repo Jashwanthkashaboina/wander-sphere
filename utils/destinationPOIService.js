@@ -2,7 +2,6 @@
 const POI = require("../models/poi.js");
 
 const {
-    getDestinationCoordinates,
     getNearbyPOIs
 } = require("./poiDiscoveryService.js");
 
@@ -12,9 +11,55 @@ const normalizeOpenTripMapPOI =
 const storeDiscoveredPOIs =
     require("./poiStorageService.js");
 
-// Find POIs using a case-insensitive destination match.
-const findPOIsByDestination = async (destination) => {
+const MAX_POI_DISTANCE_KM = 15;
 
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const toRadians = degree => degree * Math.PI / 180;
+
+    const dLat = toRadians(lat2 - lat1);
+    const dLon = toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return 6371 * 2 * Math.atan2(
+        Math.sqrt(a),
+        Math.sqrt(1 - a)
+    );
+};
+
+const isNearDestination = (poi, destinationLocation) => {
+    const latitude = Number(poi.location?.latitude);
+    const longitude = Number(poi.location?.longitude);
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        return false;
+    }
+
+    const distance = calculateDistance(
+        destinationLocation.latitude,
+        destinationLocation.longitude,
+        latitude,
+        longitude
+    );
+
+    return distance <= MAX_POI_DISTANCE_KM;
+};
+
+const findPOIsByDestination = async (
+    destination,
+    destinationLocation
+) => {
     const escapedDestination = String(destination || "").trim().replace(
         /[.*+?^${}()|[\]\\]/g,
         "\\$&"
@@ -24,103 +69,116 @@ const findPOIsByDestination = async (destination) => {
         return [];
     }
 
-    return POI.find({
+    const matchingPOIs = await POI.find({
         destination: {
             $regex: `^${escapedDestination}$`,
             $options: "i"
         }
     });
+
+    return matchingPOIs.filter(poi =>
+        isNearDestination(poi, destinationLocation)
+    );
 };
 
-// Get existing POIs or discover and store new ones.
-const getOrDiscoverDestinationPOIs = async (destination) => {
-
+const getOrDiscoverDestinationPOIs = async (
+    destination,
+    destinationLocation
+) => {
     const normalizedDestination = String(destination || "").trim();
+
+    const latitude = Number(destinationLocation?.latitude);
+    const longitude = Number(destinationLocation?.longitude);
 
     if (!normalizedDestination) {
         throw new Error("Destination is required for POI discovery");
     }
 
-    // Step 1: Check whether this destination already has POIs.
-    let existingPOIs = await findPOIsByDestination(
-        normalizedDestination
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        throw new Error(
+            "Verified destination coordinates are required for POI discovery"
+        );
+    }
+
+    const verifiedLocation = {
+        latitude,
+        longitude
+    };
+
+    // Reuse only existing POIs that are geographically valid.
+    const existingPOIs = await findPOIsByDestination(
+        normalizedDestination,
+        verifiedLocation
     );
 
     if (existingPOIs.length > 0) {
         console.log(
-            `Using ${existingPOIs.length} existing POIs for ${normalizedDestination}`
+            `Using ${existingPOIs.length} geographically verified POIs for ${normalizedDestination}`
         );
 
         return existingPOIs;
     }
 
     console.log(
-        `No existing POIs found for ${normalizedDestination}. Starting discovery...`
+        `No geographically valid POIs found for ${normalizedDestination}. Starting discovery...`
     );
 
-    // Step 2: Resolve destination coordinates.
-    const location = await getDestinationCoordinates(
-        normalizedDestination
-    );
-
-    // Use the canonical destination name returned by OpenTripMap.
-    const canonicalDestination = location.name.trim();
-
-    // Check again using the canonical destination name.
-    existingPOIs = await findPOIsByDestination(
-        canonicalDestination
-    );
-
-    if (existingPOIs.length > 0) {
-        return existingPOIs;
-    }
-
-    // Step 3: Discover nearby attractions.
+    // Discover using Mapbox coordinates. No destination-name geocoding here.
     const discoveredPOIs = await getNearbyPOIs(
-        location.latitude,
-        location.longitude
+        latitude,
+        longitude
     );
 
     if (discoveredPOIs.length === 0) {
         throw new Error(
-            `No attractions found for ${canonicalDestination}`
+            `No attractions found for ${normalizedDestination}`
         );
     }
 
-    // Step 4: Normalize the provider response.
     const normalizedPOIs = discoveredPOIs
         .map(poi =>
-            normalizeOpenTripMapPOI(poi, canonicalDestination)
+            normalizeOpenTripMapPOI(
+                poi,
+                normalizedDestination,
+                verifiedLocation
+            )
         )
         .filter(Boolean);
 
     if (normalizedPOIs.length === 0) {
         throw new Error(
-            `No valid attractions could be processed for ${canonicalDestination}`
+            `No geographically valid attractions found for ${normalizedDestination}`
         );
     }
 
-    // Step 5: Store eligible POIs in MongoDB.
     const storageResult = await storeDiscoveredPOIs(
         normalizedPOIs
     );
 
     console.log("POI discovery completed:", {
-        destination: canonicalDestination,
+        destination: normalizedDestination,
         discovered: discoveredPOIs.length,
-        normalized: normalizedPOIs.length,
+        geographicallyValidated: normalizedPOIs.length,
         inserted: storageResult.insertedCount,
         skipped: storageResult.skippedCount
     });
 
-    // Step 6: Return the destination's POIs from MongoDB.
+    // Fetch again and validate coordinates before returning.
     const savedPOIs = await findPOIsByDestination(
-        canonicalDestination
+        normalizedDestination,
+        verifiedLocation
     );
 
     if (savedPOIs.length === 0) {
         throw new Error(
-            `POIs could not be loaded for ${canonicalDestination}`
+            `No saved, geographically valid POIs found for ${normalizedDestination}`
         );
     }
 

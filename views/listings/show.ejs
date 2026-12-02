@@ -52,7 +52,10 @@
             <div class="card-body mt-4">
 
                 <h5 class="fw-bold mb-3">
-                    Hosted by: <%= listing.owner.username.split('@')[0] %>
+                    Hosted by:
+                    <%= listing.owner?.username
+                        ? listing.owner.username.split('@')[0]
+                        : "WanderSphere" %>
                 </h5>
 
                 <hr>
@@ -231,7 +234,7 @@
 
 <!-- EDIT / DELETE LISTING -->
 
-<% if(currUser && currUser._id.equals(listing.owner._id)) { %>
+<% if(currUser && listing.owner && currUser._id.equals(listing.owner._id)) { %>
 
     <div class="btns mt-3">
 
@@ -411,7 +414,7 @@
                             <%= review.comment %>
                         </p>
 
-                        <% if(currUser && currUser._id.equals(listing.owner._id)) { %>
+                        <% if(currUser && listing.owner && currUser._id.equals(listing.owner._id)) { %>
 
                             <form
                                 class="mb-3"

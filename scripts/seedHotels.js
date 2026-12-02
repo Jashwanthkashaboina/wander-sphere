@@ -1,232 +1,185 @@
+
 require("dotenv").config();
 
 const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
-const User = require("../models/user.js");
+const { data: hotelData } = require("../init/geoCodedHotel.js");
+console.log("Loaded hotel records:", hotelData.length);
 
-const hotels = [
+const APPLY_MODE = process.argv.includes("--apply");
 
-    // =========================
-    // BUDGET
-    // =========================
-
-    {
-        title: "Hyderabad City Budget Stay",
-        description: "Affordable stay near the historic heart of Hyderabad.",
-        price: 1800,
-        location: "Abids, Hyderabad",
-        country: "India",
-        coordinates: [78.4760, 17.3910],
-        image:
-            "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Charminar Comfort Hotel",
-        description: "Budget-friendly hotel close to Hyderabad's historic attractions.",
-        price: 2200,
-        location: "Charminar, Hyderabad",
-        country: "India",
-        coordinates: [78.4747, 17.3616],
-        image:
-            "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Banjara Hills Comfort Inn",
-        description: "Comfortable stay in a convenient part of Hyderabad.",
-        price: 2800,
-        location: "Banjara Hills, Hyderabad",
-        country: "India",
-        coordinates: [78.4483, 17.4156],
-        image:
-            "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80"
-    },
-
-
-    // =========================
-    // MID RANGE
-    // =========================
-
-    {
-        title: "HITEC City Business Hotel",
-        description: "Modern hotel suitable for business and leisure travellers.",
-        price: 3500,
-        location: "HITEC City, Hyderabad",
-        country: "India",
-        coordinates: [78.3820, 17.4435],
-        image:
-            "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Jubilee Hills Grand Stay",
-        description: "Modern accommodation surrounded by restaurants and entertainment.",
-        price: 4200,
-        location: "Jubilee Hills, Hyderabad",
-        country: "India",
-        coordinates: [78.4071, 17.4326],
-        image:
-            "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Gachibowli Premium Hotel",
-        description: "Premium accommodation near Hyderabad's financial district.",
-        price: 5000,
-        location: "Gachibowli, Hyderabad",
-        country: "India",
-        coordinates: [78.3489, 17.4401],
-        image:
-            "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Hussain Sagar Lake Hotel",
-        description: "Comfortable city stay near Hussain Sagar and central Hyderabad.",
-        price: 5500,
-        location: "Tank Bund, Hyderabad",
-        country: "India",
-        coordinates: [78.4744, 17.4239],
-        image:
-            "https://images.unsplash.com/photo-1568084680786-a84f91d1153c?auto=format&fit=crop&w=1200&q=80"
-    },
-
-
-    // =========================
-    // LUXURY
-    // =========================
-
-    {
-        title: "ITC Kohenur Hyderabad",
-        description: "Luxury hotel overlooking Durgam Cheruvu in HITEC City.",
-        price: 10000,
-        location: "Madhapur, Hyderabad",
-        country: "India",
-        coordinates: [78.3808, 17.4344],
-        image:
-            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Novotel Hyderabad Convention Centre",
-        description: "Luxury business and leisure hotel near HITEC City and HICC.",
-        price: 9000,
-        location: "HITEC City, Hyderabad",
-        country: "India",
-        coordinates: [78.372603, 17.472219],
-        image:
-            "https://images.unsplash.com/photo-1549294413-26f195200c16?auto=format&fit=crop&w=1200&q=80"
-    },
-
-    {
-        title: "Taj Falaknuma Palace",
-        description: "Heritage luxury stay in one of Hyderabad's iconic palace properties.",
-        price: 18000,
-        location: "Falaknuma, Hyderabad",
-        country: "India",
-        coordinates: [78.4670, 17.3310],
-        image:
-            "https://images.unsplash.com/photo-1601918774946-25832a4be0d6?auto=format&fit=crop&w=1200&q=80"
-    }
-
-];
-
-
-async function seedHotels() {
-
-    try {
-
-        await mongoose.connect(process.env.ATLASDB_URL);
-
-        console.log("MongoDB connected");
-
-
-        // Find existing user to become owner
-
-        const owner = await User.findOne();
-
-        if (!owner) {
-
-            console.log("No user found in database.");
-
-            await mongoose.connection.close();
-
-            return;
-        }
-
-
-        console.log("Using owner:", owner.username);
-
-
-        // Create listings
-
-        const listings = hotels.map(hotel => {
-
-            return new Listing({
-
-                title: hotel.title,
-
-                description: hotel.description,
-
-                price: hotel.price,
-
-                location: hotel.location,
-
-                country: hotel.country,
-
-                geometry: {
-                    type: "Point",
-                    coordinates: hotel.coordinates
-                },
-
-                image: {
-                    url: hotel.image,
-                    filename: hotel.title
-                        .toLowerCase()
-                        .replace(/\s+/g, "-")
-                },
-
-                owner: owner._id
-
-            });
-
-        });
-
-
-        await Listing.insertMany(listings);
-
-
-        console.log(
-            `Successfully seeded ${listings.length} hotels.`
-        );
-
-
-        listings.forEach(hotel => {
-
-            console.log(
-                `${hotel.title} - ₹${hotel.price}/night`
-            );
-
-        });
-
-
-        await mongoose.connection.close();
-
-        console.log("MongoDB connection closed.");
-
-    } catch (err) {
-
-        console.error(
-            "Hotel seeding error:",
-            err
-        );
-
-        await mongoose.connection.close();
-
-    }
-
+function createSeedKey(hotel) {
+  return `${hotel.title}-${hotel.location}-${hotel.country || "India"}`
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
+function prepareHotel(hotel) {
+  return {
+    ...hotel,
+    seedKey: createSeedKey(hotel),
+    listingType: "hotel",
+    isSeeded: true,
+    country: hotel.country || "India",
+    reviews: [],
+    reservationVersion: 0
+  };
+}
+
+function validateHotels(hotels) {
+  const errors = [];
+  const seedKeys = new Set();
+
+  hotels.forEach((hotel, index) => {
+    const key = createSeedKey(hotel);
+
+    if (!hotel.title || !hotel.location) {
+      errors.push(`Record ${index + 1}: Missing title or location`);
+    }
+
+    if (!hotel.price || hotel.price <= 0) {
+      errors.push(`Record ${index + 1}: Invalid price`);
+    }
+
+    if (
+      !hotel.geometry ||
+      !Array.isArray(hotel.geometry.coordinates) ||
+      hotel.geometry.coordinates.length !== 2
+    ) {
+      errors.push(`Record ${index + 1}: Invalid coordinates`);
+    } else {
+      const [longitude, latitude] = hotel.geometry.coordinates;
+
+      if (
+        longitude < -180 ||
+        longitude > 180 ||
+        latitude < -90 ||
+        latitude > 90
+      ) {
+        errors.push(`Record ${index + 1}: Coordinates out of range`);
+      }
+    }
+
+    if (seedKeys.has(key)) {
+      errors.push(`Duplicate seedKey: ${key}`);
+    }
+
+    seedKeys.add(key);
+  });
+
+  return errors;
+}
+
+async function seedHotels() {
+  try {
+    if (!process.env.ATLASDB_URL) {
+      throw new Error("ATLASDB_URL is missing from environment variables");
+    }
+
+    if (!Listing.schema.path("seedKey")) {
+      throw new Error(
+        "seedKey is missing from Listing schema. Add it before running this script."
+      );
+    }
+
+    if (!Array.isArray(hotelData) || hotelData.length === 0) {
+      throw new Error("Hotel dataset is empty or invalid");
+    }
+
+    const errors = validateHotels(hotelData);
+
+    if (errors.length > 0) {
+      console.error("\nValidation failed:\n");
+      errors.forEach(error => console.error(`- ${error}`));
+      return;
+    }
+
+    await mongoose.connect(process.env.ATLASDB_URL);
+    console.log("Connected to MongoDB Atlas");
+
+    const preparedHotels = hotelData.map(prepareHotel);
+
+    const seedKeys = preparedHotels.map(hotel => hotel.seedKey);
+
+    const existingHotels = await Listing.find({
+      seedKey: { $in: seedKeys }
+    }).lean();
+
+    const existingMap = new Map(
+      existingHotels.map(hotel => [hotel.seedKey, hotel])
+    );
+
+    let insertCount = 0;
+    let updateCount = 0;
+
+    console.log("\n========== HOTEL SEED PREVIEW ==========\n");
+
+    for (const hotel of preparedHotels) {
+      const existing = existingMap.get(hotel.seedKey);
+
+      if (existing) {
+        updateCount++;
+        console.log(`[UPDATE] ${hotel.title} - ${hotel.location}`);
+      } else {
+        insertCount++;
+        console.log(`[INSERT] ${hotel.title} - ${hotel.location}`);
+      }
+    }
+
+    console.log("\n========== SUMMARY ==========");
+    console.log(`Dataset records : ${preparedHotels.length}`);
+    console.log(`New hotels      : ${insertCount}`);
+    console.log(`Existing hotels : ${updateCount}`);
+    console.log(`Mode            : ${APPLY_MODE ? "APPLY" : "DRY RUN"}`);
+
+    if (!APPLY_MODE) {
+      console.log("\nDry run completed. No database changes made.");
+      console.log("Review the output before running with --apply.");
+      return;
+    }
+
+    console.log("\nApplying hotel inventory changes...\n");
+
+    let applied = 0;
+
+    for (const hotel of preparedHotels) {
+      const { seedKey, ...hotelFields } = hotel;
+
+      await Listing.updateOne(
+        { seedKey },
+        {
+          $set: {
+            ...hotelFields,
+            seedKey
+          }
+        },
+        {
+          upsert: true,
+          runValidators: true,
+          setDefaultsOnInsert: true
+        }
+      );
+
+      applied++;
+    }
+
+    console.log(`Successfully processed ${applied} hotel records.`);
+
+    const finalCount = await Listing.countDocuments({
+      listingType: "hotel",
+      isSeeded: true
+    });
+
+    console.log(`Total seeded hotels in database: ${finalCount}`);
+    console.log("\nHotel inventory seeding completed.");
+  } catch (error) {
+    console.error("\nHotel seeding failed:", error);
+  } finally {
+    await mongoose.disconnect();
+    console.log("MongoDB connection closed.");
+  }
+}
 
 seedHotels();

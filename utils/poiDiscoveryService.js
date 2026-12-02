@@ -11,47 +11,18 @@ const getApiKey = () => {
     return apiKey;
 };
 
-// 1. Get destination coordinates
-const getDestinationCoordinates = async (destination) => {
-
-    const params = new URLSearchParams({
-        name: destination,
-        country: "IN",
-        apikey: getApiKey()
-    });
-
-    const response = await fetch(
-        `${BASE_URL}/geoname?${params}`
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            `Destination lookup failed: HTTP ${response.status}`
-        );
-    }
-
-    const data = await response.json();
-
-    if (
-        data.country !== "IN" ||
-        !Number.isFinite(data.lat) ||
-        !Number.isFinite(data.lon) ||
-        data.lat < -90 || data.lat > 90 ||
-        data.lon < -180 || data.lon > 180
-    ) {
-        throw new Error("Invalid Indian destination coordinates");
-    }
-
-    return {
-        name: data.name,
-        latitude: data.lat,
-        longitude: data.lon
-    };
-};
-
-
-// 2. Discover nearby tourist attractions
+// Discover attractions around coordinates already verified by Mapbox.
 const getNearbyPOIs = async (latitude, longitude) => {
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        throw new Error("Invalid destination coordinates");
+    }
 
     const params = new URLSearchParams({
         radius: "15000",
@@ -82,8 +53,6 @@ const getNearbyPOIs = async (latitude, longitude) => {
     return data;
 };
 
-
 module.exports = {
-    getDestinationCoordinates,
     getNearbyPOIs
 };

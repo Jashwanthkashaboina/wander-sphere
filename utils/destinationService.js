@@ -11,8 +11,14 @@ const getGeocodingClient = () => {
     });
 };
 
-const resolveIndianDestination = async (destination) => {
+const normalizeText = (value) => {
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+};
 
+const resolveIndianDestination = async (destination) => {
     if (
         typeof destination !== "string" ||
         destination.trim().length < 2 ||
@@ -28,24 +34,34 @@ const resolveIndianDestination = async (destination) => {
         .forwardGeocode({
             query: destination.trim(),
             countries: ["in"],
-            types: ["place", "locality"],
+            types: ["place", "locality", "region"],
             limit: 5
         })
         .send();
 
     const features = response.body?.features || [];
 
-    const validFeature = features.find(feature => {
+    const requestedName = normalizeText(
+        destination.split(",")[0]
+    );
 
-        const countryContext = feature.context?.find(
-            item => item.id.startsWith("country.")
+    const validFeature = features.find(feature => {
+        const countryContext = feature.context?.find(item =>
+            item.id.startsWith("country.")
         );
 
+        const coordinates = feature.geometry?.coordinates;
+
         return (
-            feature.text &&
+            normalizeText(feature.text) === requestedName &&
             countryContext?.text?.toLowerCase() === "india" &&
-            Array.isArray(feature.geometry?.coordinates) &&
-            feature.geometry.coordinates.length === 2
+            ["place", "locality", "region"].some(type =>
+                feature.place_type?.includes(type)
+            ) &&
+            Array.isArray(coordinates) &&
+            coordinates.length === 2 &&
+            Number.isFinite(coordinates[0]) &&
+            Number.isFinite(coordinates[1])
         );
     });
 
@@ -53,7 +69,14 @@ const resolveIndianDestination = async (destination) => {
         return null;
     }
 
-    return validFeature.text.trim();
+    const [longitude, latitude] =
+        validFeature.geometry.coordinates;
+
+    return {
+        name: validFeature.text.trim(),
+        latitude,
+        longitude
+    };
 };
 
 module.exports = resolveIndianDestination;
