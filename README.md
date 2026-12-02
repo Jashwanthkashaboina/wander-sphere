@@ -221,7 +221,3 @@ WanderSphere/
 - Integrates third-party services for geocoding, attraction discovery, payments, and image storage.
 
 ---
-
-## 👨‍💻 Project
-
-**WanderSphere** — A full-stack travel accommodation booking and intelligent trip-planning platform.
