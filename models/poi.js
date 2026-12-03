@@ -67,6 +67,19 @@ const poiSchema = new Schema({
         trim: true
     },
 
+    // Official website or ticket-page URL
+    costSourceUrl: {
+        type: String,
+        default: null,
+        trim: true
+    },
+
+    // Date when the admission price was verified
+    costVerifiedAt: {
+        type: Date,
+        default: null
+    },
+
     indoorOutdoor: {
         type: String,
         enum: ["indoor", "outdoor"]

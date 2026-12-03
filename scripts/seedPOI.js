@@ -4,8 +4,11 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const POI = require("../models/poi.js");
 
+const VERIFIED_DATE = new Date("2026-12-03");
+
 const pois = [
     // HYDERABAD
+
     {
         name: "Charminar",
         destination: "Hyderabad",
@@ -15,9 +18,14 @@ const pois = [
             longitude: 78.4747
         },
         visitDuration: 90,
-        entryCost: 25,
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
         indoorOutdoor: "outdoor",
-        popularity: 10
+        popularity: 10,
+        source: "manual"
     },
     {
         name: "Nehru Zoological Park",
@@ -28,9 +36,14 @@ const pois = [
             longitude: 78.4514
         },
         visitDuration: 180,
-        entryCost: 100,
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
         indoorOutdoor: "outdoor",
-        popularity: 9
+        popularity: 9,
+        source: "manual"
     },
     {
         name: "Salar Jung Museum",
@@ -42,8 +55,13 @@ const pois = [
         },
         visitDuration: 120,
         entryCost: 50,
+        costStatus: "paid",
+        costSource: "official_museum_website",
+        costSourceUrl: "https://salarjungmuseum.in/entry-fees/",
+        costVerifiedAt: VERIFIED_DATE,
         indoorOutdoor: "indoor",
-        popularity: 8
+        popularity: 8,
+        source: "manual"
     },
     {
         name: "Golconda Fort",
@@ -54,12 +72,18 @@ const pois = [
             longitude: 78.4011
         },
         visitDuration: 150,
-        entryCost: 25,
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
         indoorOutdoor: "outdoor",
-        popularity: 10
+        popularity: 10,
+        source: "manual"
     },
 
     // AMRITSAR
+
     {
         name: "Golden Temple",
         destination: "Amritsar",
@@ -70,8 +94,14 @@ const pois = [
         },
         visitDuration: 120,
         entryCost: 0,
+        costStatus: "free",
+        costSource: "official_visitor_guide",
+        costSourceUrl:
+            "https://www.goldentempleamritsar.org/pdfs/international-visitors/global-guide/index.php",
+        costVerifiedAt: VERIFIED_DATE,
         indoorOutdoor: "outdoor",
-        popularity: 10
+        popularity: 10,
+        source: "manual"
     },
     {
         name: "Jallianwala Bagh",
@@ -82,9 +112,14 @@ const pois = [
             longitude: 74.8800
         },
         visitDuration: 60,
-        entryCost: 0,
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
         indoorOutdoor: "outdoor",
-        popularity: 9
+        popularity: 9,
+        source: "manual"
     },
     {
         name: "Partition Museum",
@@ -95,9 +130,15 @@ const pois = [
             longitude: 74.8765
         },
         visitDuration: 90,
-        entryCost: 0,
+        entryCost: 10,
+        costStatus: "paid",
+        costSource: "official_museum_website",
+        costSourceUrl:
+            "https://www.partitionmuseum.org/visit-the-museum-5",
+        costVerifiedAt: VERIFIED_DATE,
         indoorOutdoor: "indoor",
-        popularity: 8
+        popularity: 8,
+        source: "manual"
     },
     {
         name: "Wagah Border",
@@ -108,9 +149,14 @@ const pois = [
             longitude: 74.5735
         },
         visitDuration: 120,
-        entryCost: 0,
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
         indoorOutdoor: "outdoor",
-        popularity: 10
+        popularity: 10,
+        source: "manual"
     }
 ];
 

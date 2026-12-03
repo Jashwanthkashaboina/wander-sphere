@@ -193,7 +193,6 @@ const normalizeOpenTripMapPOI = (
         return null;
     }
 
-    
     const normalizedPOI = {
         name,
         destination: normalizedDestination,
@@ -210,11 +209,12 @@ const normalizeOpenTripMapPOI = (
         entryCost: null,
         costStatus: "unknown",
         costSource: null,
+        costSourceUrl: null,
+        costVerifiedAt: null,
 
         source: "opentripmap",
         externalId
     };
-
 
     const indoorOutdoor = getIndoorOutdoor(kinds);
 

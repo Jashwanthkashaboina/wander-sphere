@@ -140,6 +140,7 @@ const calculateMustVisitReport = (preference, allPOIs, days) => {
 
 
 // Convert generator output into database activities.
+
 const convertGeneratedActivities = (generated, availablePOIs) => {
     return generated.map(item => {
         const poi = availablePOIs.find(
@@ -150,36 +151,33 @@ const convertGeneratedActivities = (generated, availablePOIs) => {
             throw new Error(`Unable to find generated POI: ${item.poi}`);
         }
 
-        const hasValidPositiveCost =
-            poi.entryCost !== null &&
-            poi.entryCost !== undefined &&
+        const hasVerifiedSource =
+            typeof poi.costSource === "string" &&
+            poi.costSource.trim() &&
+            typeof poi.costSourceUrl === "string" &&
+            poi.costSourceUrl.trim() &&
+            poi.costVerifiedAt &&
+            !Number.isNaN(new Date(poi.costVerifiedAt).getTime());
+
+        let costStatus = "unknown";
+        let estimatedCost = null;
+
+        if (
+            hasVerifiedSource &&
+            poi.costStatus === "free" &&
+            Number(poi.entryCost) === 0
+        ) {
+            costStatus = "free";
+            estimatedCost = 0;
+        } else if (
+            hasVerifiedSource &&
+            poi.costStatus === "paid" &&
             Number.isFinite(Number(poi.entryCost)) &&
-            Number(poi.entryCost) > 0;
-
-        // A manually curated positive price is treated as paid,
-        // including legacy records without costStatus.
-        const isVerifiedFree = poi.costStatus === "free";
-
-        const isPaid =
-            poi.costStatus === "paid" ||
-            (poi.source === "manual" && hasValidPositiveCost);
-
-        const costStatus = isVerifiedFree
-            ? "free"
-            : isPaid
-                ? "paid"
-                : "unknown";
-
-        if (costStatus === "paid" && !hasValidPositiveCost) {
-            throw new Error(`Invalid paid entry cost for POI: ${poi.name}`);
+            Number(poi.entryCost) > 0
+        ) {
+            costStatus = "paid";
+            estimatedCost = Number(poi.entryCost);
         }
-
-        const estimatedCost =
-            costStatus === "free"
-                ? 0
-                : costStatus === "paid"
-                    ? Number(poi.entryCost)
-                    : null;
 
         return {
             poiId: poi._id,
@@ -191,6 +189,7 @@ const convertGeneratedActivities = (generated, availablePOIs) => {
         };
     });
 };
+
 
 
 // =====================================================

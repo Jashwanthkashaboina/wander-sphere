@@ -743,7 +743,13 @@ async function loadItinerary() {
                                 </div>
 
                                 <span class="badge bg-light text-dark border">
-                                    ₹${formatCurrency(activity.estimatedCost)}
+                                    ${
+                                        activity.costStatus === "unknown" ||
+                                        activity.estimatedCost === null ||
+                                        activity.estimatedCost === undefined
+                                            ? "Price unavailable"
+                                            : `₹${formatCurrency(activity.estimatedCost)}`
+                                    }
                                 </span>
 
                             </div>

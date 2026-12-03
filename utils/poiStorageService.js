@@ -2,19 +2,12 @@
 const POI = require("../models/poi.js");
 
 const storeDiscoveredPOIs = async (normalizedPOIs) => {
-
     if (!Array.isArray(normalizedPOIs) || normalizedPOIs.length === 0) {
-        return {
-            insertedCount: 0,
-            skippedCount: 0
-        };
+        return { insertedCount: 0, skippedCount: 0 };
     }
 
     const validPOIs = normalizedPOIs.filter(poi => {
-
-        if (!poi || typeof poi !== "object") {
-            return false;
-        }
+        if (!poi || typeof poi !== "object") return false;
 
         const validBasicDetails =
             typeof poi.name === "string" &&
@@ -38,16 +31,18 @@ const storeDiscoveredPOIs = async (normalizedPOIs) => {
             Number.isFinite(poi.visitDuration) &&
             poi.visitDuration > 0;
 
-        const validCostStatus =
+        // OpenTripMap does not provide verified admission prices.
+        const validCostMetadata =
             poi.costStatus === "unknown" &&
-            poi.entryCost === null;
+            poi.entryCost === null &&
+            poi.costSource === null &&
+            poi.costSourceUrl === null &&
+            poi.costVerifiedAt === null;
 
-        return (
-            validBasicDetails &&
+        return validBasicDetails &&
             validLocation &&
             validVisitDuration &&
-            validCostStatus
-        );
+            validCostMetadata;
     });
 
     const uniquePOIs = new Map();
@@ -59,19 +54,10 @@ const storeDiscoveredPOIs = async (normalizedPOIs) => {
     const operations = [];
 
     for (const poi of uniquePOIs.values()) {
-
         operations.push({
             updateOne: {
-                filter: {
-                    externalId: poi.externalId
-                },
-
-                // Preserve existing records and manually
-                // verified admission prices.
-                update: {
-                    $setOnInsert: poi
-                },
-
+                filter: { externalId: poi.externalId },
+                update: { $setOnInsert: poi },
                 upsert: true
             }
         });
