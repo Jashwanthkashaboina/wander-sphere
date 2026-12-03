@@ -283,6 +283,19 @@
 
 
     // Count itinerary activities
+    function getActivityCount(itinerary) {
+        if (!Array.isArray(itinerary.days)) return 0;
+
+        return itinerary.days.reduce((total, day) => {
+            return total + (Array.isArray(day.activities)
+                ? day.activities.length
+                : 0);
+        }, 0);
+    }
+
+
+
+    // Count itinerary activities
     function getUnknownCostCount(itinerary) {
         if (!Array.isArray(itinerary.days)) return 0;
 
