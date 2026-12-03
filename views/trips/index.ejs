@@ -283,18 +283,6 @@
 
 
     // Count itinerary activities
-    function getActivityCount(itinerary) {
-        if (!Array.isArray(itinerary.days)) return 0;
-
-        return itinerary.days.reduce((total, day) => {
-            return total + (Array.isArray(day.activities)
-                ? day.activities.length
-                : 0);
-        }, 0);
-    }
-
-
-    // Count activities with unavailable admission prices
     function getUnknownCostCount(itinerary) {
         if (!Array.isArray(itinerary.days)) return 0;
 
@@ -304,30 +292,31 @@
             }
 
             const unknownCount = day.activities.filter(activity => {
-                if (activity.costStatus === "unknown") {
-                    return true;
-                }
+                const cost = Number(activity.estimatedCost);
 
+                // A valid positive saved cost is known,
+                // even if an older itinerary has a stale status.
                 if (
-                    activity.costStatus === "free" ||
-                    activity.costStatus === "paid"
+                    activity.estimatedCost !== null &&
+                    activity.estimatedCost !== undefined &&
+                    Number.isFinite(cost) &&
+                    cost > 0
                 ) {
                     return false;
                 }
 
-                // Handle legacy activities without costStatus.
-                // A positive saved cost is treated as known.
-                return (
-                    activity.estimatedCost === null ||
-                    activity.estimatedCost === undefined ||
-                    !Number.isFinite(Number(activity.estimatedCost)) ||
-                    Number(activity.estimatedCost) === 0
-                );
+                // Verified free activities are also known.
+                if (activity.costStatus === "free") {
+                    return false;
+                }
+
+                return true;
             }).length;
 
             return total + unknownCount;
         }, 0);
     }
+
 
 
     // Create trip card
