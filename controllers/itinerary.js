@@ -147,17 +147,47 @@ const convertGeneratedActivities = (generated, availablePOIs) => {
         );
 
         if (!poi) {
-            throw new Error(
-                `Unable to find generated POI: ${item.poi}`
-            );
+            throw new Error(`Unable to find generated POI: ${item.poi}`);
         }
+
+        const hasValidPositiveCost =
+            poi.entryCost !== null &&
+            poi.entryCost !== undefined &&
+            Number.isFinite(Number(poi.entryCost)) &&
+            Number(poi.entryCost) > 0;
+
+        // A manually curated positive price is treated as paid,
+        // including legacy records without costStatus.
+        const isVerifiedFree = poi.costStatus === "free";
+
+        const isPaid =
+            poi.costStatus === "paid" ||
+            (poi.source === "manual" && hasValidPositiveCost);
+
+        const costStatus = isVerifiedFree
+            ? "free"
+            : isPaid
+                ? "paid"
+                : "unknown";
+
+        if (costStatus === "paid" && !hasValidPositiveCost) {
+            throw new Error(`Invalid paid entry cost for POI: ${poi.name}`);
+        }
+
+        const estimatedCost =
+            costStatus === "free"
+                ? 0
+                : costStatus === "paid"
+                    ? Number(poi.entryCost)
+                    : null;
 
         return {
             poiId: poi._id,
             startTime: item.startTime,
             endTime: item.endTime,
             travelTime: item.travelTime,
-            estimatedCost: Number(poi.entryCost || 0)
+            estimatedCost,
+            costStatus
         };
     });
 };
@@ -312,7 +342,7 @@ const itineraryGenerator = async (req, res) => {
             // Calculate the day's activity cost.
             const dayCost = activities.reduce(
                 (total, activity) => {
-                    return total + activity.estimatedCost;
+                    return total + Number(activity.estimatedCost ?? 0);
                 },
                 0
             );
@@ -369,7 +399,7 @@ const itineraryGenerator = async (req, res) => {
 
             const dailyCost = activities.reduce(
                 (total, activity) =>
-                    total + activity.estimatedCost,
+                    total + Number(activity.estimatedCost ?? 0),
                 0
             );
 
@@ -585,7 +615,7 @@ const deleteItinerary = async (req, res) => {
 
             day.dailyCost = day.activities.reduce(
                 (total, activity) =>
-                    total + activity.estimatedCost,
+                    total + Number(activity.estimatedCost ?? 0),
                 0
             );
         });
@@ -839,7 +869,8 @@ const regenerateDay = async (req, res) => {
         );
 
         const dailyCost = activities.reduce(
-            (total, activity) => total + activity.estimatedCost,
+            (total, activity) =>
+                total + Number(activity.estimatedCost ?? 0),
             0
         );
 

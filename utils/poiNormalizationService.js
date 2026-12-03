@@ -193,6 +193,7 @@ const normalizeOpenTripMapPOI = (
         return null;
     }
 
+    
     const normalizedPOI = {
         name,
         destination: normalizedDestination,
@@ -204,10 +205,16 @@ const normalizeOpenTripMapPOI = (
         },
 
         visitDuration: VISIT_DURATIONS[category],
-        entryCost: 0,
+
+        // OpenTripMap does not provide verified admission prices.
+        entryCost: null,
+        costStatus: "unknown",
+        costSource: null,
+
         source: "opentripmap",
         externalId
     };
+
 
     const indoorOutdoor = getIndoorOutdoor(kinds);
 

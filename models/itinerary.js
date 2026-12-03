@@ -1,7 +1,7 @@
+
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
-
 
 const activitySchema = new Schema({
 
@@ -31,8 +31,14 @@ const activitySchema = new Schema({
 
     estimatedCost: {
         type: Number,
-        default: 0,
+        default: null,
         min: 0
+    },
+
+    costStatus: {
+        type: String,
+        enum: ["free", "paid", "unknown"],
+        default: "unknown"
     }
 
 }, { _id: true });
@@ -130,13 +136,11 @@ const itinerarySchema = new Schema({
 
     },
 
-    // Whether the user has explicitly saved the itinerary.
     isSaved: {
         type: Boolean,
         default: false
     },
 
-    // When the user last saved the itinerary.
     savedAt: {
         type: Date,
         default: null
@@ -145,7 +149,6 @@ const itinerarySchema = new Schema({
 }, { timestamps: true });
 
 
-// One itinerary per trip.
 itinerarySchema.index(
     { tripId: 1 },
     { unique: true }

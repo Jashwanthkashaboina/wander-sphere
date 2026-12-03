@@ -1,3 +1,4 @@
+
 <% layout("/layouts/boilerplate") %>
 
 <style>
@@ -170,9 +171,7 @@
         background: #e83240 !important;
         color: #fff !important;
     }
-    
 
-    
     .plan-trip-btn:hover {
         background-color: #e83240;
         color: white;
@@ -224,7 +223,6 @@
         <!-- <i class="fa-solid me-1"></i> -->
         Plan Your First Trip
     </a>
-
 
 </div>
 
@@ -296,6 +294,42 @@
     }
 
 
+    // Count activities with unavailable admission prices
+    function getUnknownCostCount(itinerary) {
+        if (!Array.isArray(itinerary.days)) return 0;
+
+        return itinerary.days.reduce((total, day) => {
+            if (!Array.isArray(day.activities)) {
+                return total;
+            }
+
+            const unknownCount = day.activities.filter(activity => {
+                if (activity.costStatus === "unknown") {
+                    return true;
+                }
+
+                if (
+                    activity.costStatus === "free" ||
+                    activity.costStatus === "paid"
+                ) {
+                    return false;
+                }
+
+                // Handle legacy activities without costStatus.
+                // A positive saved cost is treated as known.
+                return (
+                    activity.estimatedCost === null ||
+                    activity.estimatedCost === undefined ||
+                    !Number.isFinite(Number(activity.estimatedCost)) ||
+                    Number(activity.estimatedCost) === 0
+                );
+            }).length;
+
+            return total + unknownCount;
+        }, 0);
+    }
+
+
     // Create trip card
     function createTripCard(item) {
         const trip = item.trip;
@@ -357,7 +391,17 @@
         );
 
         details.appendChild(
-            createDetail("Activity Cost", formatCurrency(itinerary.totalCost))
+            createDetail(
+                "Known Activity Cost",
+                formatCurrency(itinerary.totalCost)
+            )
+        );
+
+        details.appendChild(
+            createDetail(
+                "Prices Unavailable",
+                `${getUnknownCostCount(itinerary)} activities`
+            )
         );
 
         details.appendChild(
@@ -461,4 +505,3 @@
 
     loadSavedTrips();
 </script>
-</>

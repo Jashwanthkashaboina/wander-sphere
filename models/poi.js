@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
@@ -50,8 +51,20 @@ const poiSchema = new Schema({
 
     entryCost: {
         type: Number,
-        default: 0,
+        default: null,
         min: 0
+    },
+
+    costStatus: {
+        type: String,
+        enum: ["free", "paid", "unknown"],
+        default: "unknown"
+    },
+
+    costSource: {
+        type: String,
+        default: null,
+        trim: true
     },
 
     indoorOutdoor: {
@@ -64,6 +77,7 @@ const poiSchema = new Schema({
         default: 0,
         min: 0
     },
+
     source: {
         type: String,
         enum: ["manual", "opentripmap"],
