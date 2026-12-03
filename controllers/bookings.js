@@ -565,7 +565,27 @@ module.exports.createOrder = async (req, res) => {
 
 // VERIFY PAYMENT
 
+
 module.exports.verifyPayment = async (req, res) => {
+
+    // Handle post-payment processing independently.
+    // Email/invoice failures must not affect payment verification.
+    const safelyProcessPostPayment = async (bookingId) => {
+        try {
+            return await module.exports.processBookingPostPayment(bookingId);
+        } catch (postPaymentError) {
+            console.error(
+                "Post-payment processing error:",
+                postPaymentError
+            );
+
+            return {
+                completed: false,
+                processing: true
+            };
+        }
+    };
+
     try {
         const {
             razorpay_order_id,
@@ -607,13 +627,15 @@ module.exports.verifyPayment = async (req, res) => {
             }
 
             const processingResult =
-                await module.exports.processBookingPostPayment(bookingId);
+                await safelyProcessPostPayment(bookingId);
+
+            req.flash("success", "Payment Verified Successfully!");
 
             return res.json({
                 success: true,
                 message: processingResult.completed
                     ? "Payment already verified. Booking confirmation is complete."
-                    : "Payment verified. Booking confirmation is still being processed."
+                    : "Payment verified successfully. Booking confirmation is pending."
             });
         }
 
@@ -682,6 +704,7 @@ module.exports.verifyPayment = async (req, res) => {
         );
 
         if (!confirmedBooking) {
+
             // Check whether another request confirmed this payment.
             const latestBooking = await Booking.findById(bookingId);
 
@@ -692,13 +715,15 @@ module.exports.verifyPayment = async (req, res) => {
                 latestBooking.orderId === razorpay_order_id
             ) {
                 const processingResult =
-                    await module.exports.processBookingPostPayment(bookingId);
+                    await safelyProcessPostPayment(bookingId);
+
+                req.flash("success", "Payment Verified Successfully!");
 
                 return res.json({
                     success: true,
                     message: processingResult.completed
                         ? "Payment already verified. Booking confirmation is complete."
-                        : "Payment verified. Booking confirmation is still being processed."
+                        : "Payment verified successfully. Booking confirmation is pending."
                 });
             }
 
@@ -737,9 +762,10 @@ module.exports.verifyPayment = async (req, res) => {
             }
         }
 
-        // Generate invoice and send email through recoverable processing.
+        // Payment is confirmed.
+        // Post-payment failures must not change payment success.
         const processingResult =
-            await module.exports.processBookingPostPayment(bookingId);
+            await safelyProcessPostPayment(bookingId);
 
         req.flash("success", "Payment Verified Successfully!");
 
@@ -747,10 +773,12 @@ module.exports.verifyPayment = async (req, res) => {
             success: true,
             message: processingResult.completed
                 ? "Payment verified and booking confirmation completed."
-                : "Payment verified. Your booking confirmation is being processed."
+                : "Payment verified successfully. Booking confirmation is pending."
         });
 
     } catch (err) {
+        // Only actual payment verification / critical verification errors
+        // should reach this catch block.
         console.error("Payment verification error:", err);
 
         return res.status(500).json({
@@ -759,6 +787,7 @@ module.exports.verifyPayment = async (req, res) => {
         });
     }
 };
+
 
 
 // RENDER PAYMENT PAGE

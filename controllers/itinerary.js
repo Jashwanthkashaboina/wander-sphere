@@ -1,10 +1,10 @@
-
 const mongoose = require("mongoose");
 const Disruption = require("../models/disruption.js");
 const Trip = require("../models/trip.js");
 const Preference = require("../models/preference.js");
 const Itinerary = require("../models/itinerary.js");
 const Listing = require("../models/listing.js");
+const { performance } = require("node:perf_hooks");
 
 const getOrDiscoverDestinationPOIs =
     require("../utils/destinationPOIService.js");
@@ -167,6 +167,10 @@ const convertGeneratedActivities = (generated, availablePOIs) => {
 // GENERATE ITINERARY
 // =====================================================
 
+// =====================================================
+// GENERATE ITINERARY
+// =====================================================
+
 const itineraryGenerator = async (req, res) => {
     try {
         const trip = await Trip.findOne({
@@ -265,9 +269,19 @@ const itineraryGenerator = async (req, res) => {
 
         const allDays = [];
 
+        // =============================================
+        // PERFORMANCE MEASUREMENT
+        // =============================================
+
+        const generationStartTime = performance.now();
+
+        let totalGenerationTime = 0;
+
         // Generate each day.
         for (let day = 0; day < totalDays; day++) {
             console.log(`Generating Day ${day + 1}`);
+
+            const dayStartTime = performance.now();
 
             const generated = await generateItinerary(
                 preference,
@@ -277,6 +291,15 @@ const itineraryGenerator = async (req, res) => {
                 endTime,
                 dailyRemainingBudget,
                 allPOIs
+            );
+
+            const dayGenerationTime =
+                performance.now() - dayStartTime;
+
+            totalGenerationTime += dayGenerationTime;
+
+            console.log(
+                `Day ${day + 1} Generation Time: ${dayGenerationTime.toFixed(2)} ms`
             );
 
             const activities = convertGeneratedActivities(
@@ -307,6 +330,37 @@ const itineraryGenerator = async (req, res) => {
                 poi => !visitedPOIIds.has(poi._id.toString())
             );
         }
+
+        const totalElapsedTime =
+            performance.now() - generationStartTime;
+
+        // =============================================
+        // PERFORMANCE RESULTS
+        // =============================================
+
+        console.log("\n--- ITINERARY PERFORMANCE ---");
+        console.log("Destination:", trip.destination);
+        console.log("Days Generated:", totalDays);
+
+        console.log(
+            "Total Activities:",
+            allDays.reduce(
+                (total, day) => total + day.length,
+                0
+            )
+        );
+
+        console.log(
+            "Total Day Generation Time:",
+            totalGenerationTime.toFixed(2),
+            "ms"
+        );
+
+        console.log(
+            "Total Loop Execution Time:",
+            totalElapsedTime.toFixed(2),
+            "ms"
+        );
 
         // Prepare database days.
         const days = allDays.map((activities, index) => {
@@ -834,6 +888,8 @@ const replanItinerary = async (req, res) => {
     try {
         const { tripId } = req.params;
 
+        const replanStartTime = performance.now();
+
         // 1. Verify trip ownership.
         const trip = await Trip.findOne({
             _id: tripId,
@@ -1199,6 +1255,14 @@ const replanItinerary = async (req, res) => {
         const updatedItinerary = await Itinerary.findById(
             itinerary._id
         );
+
+        const replanEndTime = performance.now();
+
+        console.log("\n--- ADAPTIVE REPLANNING PERFORMANCE ---");
+        console.log(`Destination: ${trip.destination}`);
+        console.log(`Affected Days Replanned: ${replannedDays.length}`);
+        console.log(`Total Replanning Time: ${(replanEndTime - replanStartTime).toFixed(2)} ms`);
+        console.log("----------------------------------------\n");
 
         return res.json({
             success: true,

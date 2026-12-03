@@ -84,6 +84,14 @@ app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname,"/public")));
 
+app.use((req, res, next) => {
+    if (req.path.includes("/disruption")) {
+        console.log("CONTENT TYPE:", req.headers["content-type"]);
+        console.log("REQUEST BODY:", req.body);
+    }
+    next();
+});
+
 
 // app.get("/",(req,res)=>{
 //     res.send("Hi! I'm root");
