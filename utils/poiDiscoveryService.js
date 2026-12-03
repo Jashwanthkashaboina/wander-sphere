@@ -34,9 +34,15 @@ const getNearbyPOIs = async (latitude, longitude) => {
         apikey: getApiKey()
     });
 
-    const response = await fetch(
-        `${BASE_URL}/radius?${params}`
-    );
+    const startTime = performance.now();
+
+    const response = await fetch(`${BASE_URL}/radius?${params}`);
+
+    const endTime = performance.now();
+
+    const apiResponseTime = (endTime - startTime).toFixed(2);
+
+    console.log(`OpenTripMap API Response Time: ${apiResponseTime} ms`);
 
     if (!response.ok) {
         throw new Error(
